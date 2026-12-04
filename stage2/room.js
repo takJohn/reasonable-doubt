@@ -32,7 +32,9 @@ const viewSize={value:new T.Vector2(1536,1024)}
 const focusLight={value:new T.Vector2(.5,0)}
 const parallax={value:new T.Vector2(0,0)}
 const talkWeight={value:new T.Vector4(0,0,0,0)}
-let steadySpeaker=-1
+const happyWeight={value:new T.Vector4(0,0,0,0)}
+const angryWeight={value:new T.Vector4(0,0,0,0)}
+let steadySpeaker=-1,steadyMood='talking'
 let targetSeat=.5,targetFocus=0,pointerX=0,pointerY=0
 window.addEventListener('pointermove',e=>{
   const w=window.innerWidth,h=window.innerHeight
@@ -41,9 +43,11 @@ window.addEventListener('pointermove',e=>{
   pointerY=Math.max(-1,Math.min(1,(e.clientY/h-.5)*2))
 })
 document.documentElement.addEventListener('pointerleave',()=>{pointerX=0;pointerY=0})
-function portraitMaterial(fgTex,bgTex,talkTex){
+function portraitMaterial(fgTex,bgTex,talkTex,happyTex,angryTex){
   const hasLayers=Boolean(bgTex)
   const hasTalk=Boolean(talkTex)
+  const hasHappy=Boolean(happyTex)
+  const hasAngry=Boolean(angryTex)
   const material=new T.MeshBasicMaterial({map:fgTex,toneMapped:false})
   material.onBeforeCompile=shader=>{
     shader.uniforms.juryTime=clock
@@ -51,11 +55,17 @@ function portraitMaterial(fgTex,bgTex,talkTex){
     shader.uniforms.focusLight=focusLight
     shader.uniforms.parallax=parallax
     shader.uniforms.talkWeight=talkWeight
+    shader.uniforms.happyWeight=happyWeight
+    shader.uniforms.angryWeight=angryWeight
     shader.uniforms.filmOn=filmOn
     shader.uniforms.hasLayers={value:hasLayers?1:0}
     shader.uniforms.hasTalk={value:hasTalk?1:0}
+    shader.uniforms.hasHappy={value:hasHappy?1:0}
+    shader.uniforms.hasAngry={value:hasAngry?1:0}
     shader.uniforms.bgMap={value:bgTex||fgTex}
     shader.uniforms.talkMap={value:talkTex||fgTex}
+    shader.uniforms.happyMap={value:happyTex||fgTex}
+    shader.uniforms.angryMap={value:angryTex||fgTex}
     shader.uniforms.faces={value:portraits.map(p=>new T.Vector2(...p))}
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_pars_fragment>',`#include <map_pars_fragment>
       uniform float juryTime;
@@ -63,18 +73,24 @@ function portraitMaterial(fgTex,bgTex,talkTex){
       uniform vec2 focusLight;
       uniform vec2 parallax;
       uniform vec4 talkWeight;
+      uniform vec4 happyWeight;
+      uniform vec4 angryWeight;
       uniform float filmOn;
       uniform float hasLayers;
       uniform float hasTalk;
+      uniform float hasHappy;
+      uniform float hasAngry;
       uniform sampler2D bgMap;
       uniform sampler2D talkMap;
+      uniform sampler2D happyMap;
+      uniform sampler2D angryMap;
       uniform vec2 faces[4];
       float softMask(vec2 at,vec2 centre,vec2 radius){
         vec2 d=(at-centre)/radius;
         return 1.0-smoothstep(.35,1.0,dot(d,d));
       }
-      float jurorTalk(int i){
-        return i==0?talkWeight.x:(i==1?talkWeight.y:(i==2?talkWeight.z:talkWeight.w));
+      float pick4(vec4 v,int i){
+        return i==0?v.x:(i==1?v.y:(i==2?v.z:v.w));
       }
       vec2 animateFace(vec2 uv){
         if(filmOn<.5)return uv;
@@ -94,15 +110,21 @@ function portraitMaterial(fgTex,bgTex,talkTex){
         return vec2(src.x/size.x,1.-src.y/size.y);
       }
       vec3 blendTalking(vec2 uv,vec3 base){
-        if(hasTalk<.5)return base;
+        if(hasTalk<.5 && hasHappy<.5 && hasAngry<.5)return base;
         vec2 p=vec2(uv.x,1.-uv.y)*vec2(1536.,1024.);
         for(int i=0;i<4;i++){
-          float tw=jurorTalk(i);
-          if(tw<.005)continue;
-          vec2 c=faces[i]+vec2(0.,34.);
-          if(abs(p.x-c.x)>105. || abs(p.y-c.y)>120.)continue;
-          float m=softMask(p,c,vec2(92.,108.));
-          if(m>.001)base=mix(base,texture2D(talkMap,uv).rgb,m*tw);
+          float tw=hasTalk>.5?pick4(talkWeight,i):0.;
+          float hw=hasHappy>.5?pick4(happyWeight,i):0.;
+          float aw=hasAngry>.5?pick4(angryWeight,i):0.;
+          if(tw+hw+aw<.005)continue;
+          vec2 c=faces[i]+vec2(0.,16.);
+          if(abs(p.x-c.x)>108. || abs(p.y-c.y)>126.)continue;
+          float m=softMask(p,c,vec2(96.,116.));
+          if(m>.001){
+            if(tw>.005)base=mix(base,texture2D(talkMap,uv).rgb,m*tw);
+            if(hw>.005)base=mix(base,texture2D(happyMap,uv).rgb,m*hw);
+            if(aw>.005)base=mix(base,texture2D(angryMap,uv).rgb,m*aw);
+          }
         }
         return base;
       }
@@ -210,15 +232,23 @@ try{
   camera.position.z=1
   const loader=new T.TextureLoader()
   const loadTalk=loadTex(loader,'./room-talk.jpg').catch(()=>null)
+  const loadHappy=loadTex(loader,'./room-happy.jpg').catch(()=>null)
+  const loadAngry=loadTex(loader,'./room-angry.jpg').catch(()=>null)
   Promise.all([
     Promise.all([loadTex(loader,'./room-fg.png'),loadTex(loader,'./room-bg.jpg')])
       .catch(()=>loadTex(loader,artwork).then(tex=>[tex,null])),
-    loadTalk
-  ]).then(([[fgTex,bgTex],talkTex])=>{
-      painting=new T.Mesh(new T.PlaneGeometry(1,1),portraitMaterial(fgTex,bgTex,talkTex))
+    loadTalk,loadHappy,loadAngry
+  ]).then(([[fgTex,bgTex],talkTex,happyTex,angryTex])=>{
+      painting=new T.Mesh(new T.PlaneGeometry(1,1),portraitMaterial(fgTex,bgTex,talkTex,happyTex,angryTex))
       scene.add(painting)
       layout()
       let last=0
+      function setMoodStatic(){
+        const is=(i,m)=>steadySpeaker===i&&steadyMood===m?1:0
+        talkWeight.value.set(is(0,'talking'),is(1,'talking'),is(2,'talking'),is(3,'talking'))
+        happyWeight.value.set(is(0,'happy'),is(1,'happy'),is(2,'happy'),is(3,'happy'))
+        angryWeight.value.set(is(0,'angry'),is(1,'angry'),is(2,'angry'),is(3,'angry'))
+      }
       function updateMotion(){
         renderer.setAnimationLoop(null)
         if(motion.matches || document.hidden){
@@ -226,10 +256,7 @@ try{
           filmOn.value=0
           parallax.value.set(0,0)
           focusLight.value.set(targetSeat,targetFocus)
-          talkWeight.value.set(
-            steadySpeaker===0?1:0,steadySpeaker===1?1:0,
-            steadySpeaker===2?1:0,steadySpeaker===3?1:0
-          )
+          setMoodStatic()
           renderer.render(scene,camera)
           return
         }
@@ -244,10 +271,19 @@ try{
           const ty=pointerY*.75
           parallax.value.x+=(tx-parallax.value.x)*.08
           parallax.value.y+=(ty-parallax.value.y)*.08
-          talkWeight.value.x+=((steadySpeaker===0?1:0)-talkWeight.value.x)*.14
-          talkWeight.value.y+=((steadySpeaker===1?1:0)-talkWeight.value.y)*.14
-          talkWeight.value.z+=((steadySpeaker===2?1:0)-talkWeight.value.z)*.14
-          talkWeight.value.w+=((steadySpeaker===3?1:0)-talkWeight.value.w)*.14
+          const is=(i,m)=>steadySpeaker===i&&steadyMood===m?1:0
+          talkWeight.value.x+=(is(0,'talking')-talkWeight.value.x)*.14
+          talkWeight.value.y+=(is(1,'talking')-talkWeight.value.y)*.14
+          talkWeight.value.z+=(is(2,'talking')-talkWeight.value.z)*.14
+          talkWeight.value.w+=(is(3,'talking')-talkWeight.value.w)*.14
+          happyWeight.value.x+=(is(0,'happy')-happyWeight.value.x)*.14
+          happyWeight.value.y+=(is(1,'happy')-happyWeight.value.y)*.14
+          happyWeight.value.z+=(is(2,'happy')-happyWeight.value.z)*.14
+          happyWeight.value.w+=(is(3,'happy')-happyWeight.value.w)*.14
+          angryWeight.value.x+=(is(0,'angry')-angryWeight.value.x)*.14
+          angryWeight.value.y+=(is(1,'angry')-angryWeight.value.y)*.14
+          angryWeight.value.z+=(is(2,'angry')-angryWeight.value.z)*.14
+          angryWeight.value.w+=(is(3,'angry')-angryWeight.value.w)*.14
           renderer.render(scene,camera)
         })
       }
@@ -284,15 +320,18 @@ function sync(){
   }
   const spoken=[...document.querySelectorAll('.exchange .line')].map(el=>{
     const who=(el.querySelector('strong')?.textContent||'').split(' · ')[0].trim()
-    return names.indexOf(who)
-  }).filter(idx=>idx>=0)
-  steadySpeaker=spoken.length?spoken.at(-1):-1
+    const idx=names.indexOf(who)
+    return idx>=0?{idx,mood:el.dataset.mood||'talking'}:null
+  }).filter(Boolean)
+  const latest=spoken.at(-1)
+  steadySpeaker=latest?latest.idx:-1
+  steadyMood=latest?latest.mood:'talking'
   if(renderer&&painting&&(motion.matches||document.hidden)){
     focusLight.value.set(targetSeat,targetFocus)
-    talkWeight.value.set(
-      steadySpeaker===0?1:0,steadySpeaker===1?1:0,
-      steadySpeaker===2?1:0,steadySpeaker===3?1:0
-    )
+    const is=(i,m)=>steadySpeaker===i&&steadyMood===m?1:0
+    talkWeight.value.set(is(0,'talking'),is(1,'talking'),is(2,'talking'),is(3,'talking'))
+    happyWeight.value.set(is(0,'happy'),is(1,'happy'),is(2,'happy'),is(3,'happy'))
+    angryWeight.value.set(is(0,'angry'),is(1,'angry'),is(2,'angry'),is(3,'angry'))
     renderer.render(scene,camera)
   }
   buttons.forEach((b,i)=>{

@@ -150,7 +150,8 @@ function dialogueLine(line) {
     : ''
   const vote=line.voteChange?'<p class="jury-update vote-update"><b>Vote changed</b> · '+esc(line.voteChange)+'</p>':''
   const cls='line'+(line.name==='You'?' player-line':'')+(line.roomEvent?' room-event':'')
-  return '<div class="'+cls+'"><strong>'+esc(line.name)+(line.invitedBy?' · replying to '+esc(line.invitedBy):line.interjection?' · interjecting':'')+'</strong><p>'+esc(line.text)+'</p>'+exhibit+reasoning+vote+'</div>'
+  const moodAttr=line.mood?' data-mood="'+esc(line.mood)+'"':''
+  return '<div class="'+cls+'"'+moodAttr+'><strong>'+esc(line.name)+(line.invitedBy?' · replying to '+esc(line.invitedBy):line.interjection?' · interjecting':'')+'</strong><p>'+esc(line.text)+'</p>'+exhibit+reasoning+vote+'</div>'
 }
 function log(selectedOnly=false) {
   const name=jurors[who].name
@@ -172,7 +173,7 @@ const bond=relationshipWith(history,j.name)
 const manners=model?null:practiceCivility(msg,bond)
 const standard=standards[who]
 const pledged=history.some(line=>line.name===j.name && line.influence==='commitment')
-let influence,signal,requestedDoc,personal=false
+let influence,signal,requestedDoc,mood,personal=false
 try{const context=turnContext(history,j.name)
 const recalled=model?null:practiceRecall(msg,history,j.name,await oldConversations(j.name))
 const inquiry=!model && !manners && practiceInquiry(msg,history,j.name,discussionQuestions[who],primaryDoc)
@@ -201,7 +202,7 @@ else if(recalled){reply=recalled;personal=true}else if(!model && !manners && ask
   influence='commitment';reply=pledged?'The test I gave you was this. '+standard.text:standard.text
 }else if(!model && !manners && appealsToRoom(msg) && primaryDoc===null && !/\b(?:badge|jackets?|drawer|Leah|cash|Jo|Alf|passage|warning|birds|haze)\b/i.test(msg)){
   influence='consensus';reply=roomReply(positions,currentVote,consensusQuestion)
-}else if(manners){reply=manners.reply;signal=manners.connection;personal=true}else if(model){const r=await fetch('turn',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({who,history:context.recent,earlier:context.earlier,roomArguments:context.roomArguments,stance:positions[who],positions,bond,pledged,openingVote:initial,playerVote:currentVote,pairedDocs,strawPoll:lastStrawPoll})});if(!r.ok)throw Error((await r.text()).slice(0,350));let a=await r.json();reply=a.reply;requestedDoc=a.requestedDoc;influence=a.influence;signal=a.connection;personal=a.personal===true;positions[who]=a.stance;interjection=a.interjection;progress=a.progress}else{
+}else if(manners){reply=manners.reply;signal=manners.connection;personal=true}else if(model){const r=await fetch('turn',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({who,history:context.recent,earlier:context.earlier,roomArguments:context.roomArguments,stance:positions[who],positions,bond,pledged,openingVote:initial,playerVote:currentVote,pairedDocs,strawPoll:lastStrawPoll})});if(!r.ok)throw Error((await r.text()).slice(0,350));let a=await r.json();reply=a.reply;requestedDoc=a.requestedDoc;influence=a.influence;signal=a.connection;mood=a.mood;personal=a.personal===true;positions[who]=a.stance;interjection=a.interjection;progress=a.progress}else{
 const empathy=detectsEmpathyLabel(msg)
 const mechanism=asksMechanism(msg)
 const faceSaving=faceSavingFrame(msg)
@@ -244,7 +245,8 @@ if(!pair && !personal){
   if(correction)interjection=correction
 }
 const connection=connectionChange(history,j.name,signal)
-if(!Object.hasOwn(claimNotes,progress)||history.some(line=>line.name===j.name&&line.progress===progress))progress=null;history.push({name:j.name,text:reply,handoff:Boolean(pair),requestedDoc,influence,connection,personal,progress,voteAtTurn:positions[who],voteChange:previousVote!==positions[who]?previousVote+' → '+positions[who]:null});if(interjection)history.push(interjection);cited=[];discuss()}catch(error){history.pop();log();$('#mode').textContent=(error.message||'Connection failed')+'. Your draft is ready to retry.'}finally{busy=false;$('#player-position').disabled=false;$('#msg').readOnly=false;if(document.activeElement===document.body)$('#msg').focus({preventScroll:true});$('#send').disabled=$('#vote').disabled=$('#person').disabled=false}}
+if(!mood)mood=signal==='friction'||(bond.strain&&signal!=='repair')?'angry':(signal==='warmth'||signal==='spark'||(personal&&!manners)?'happy':'talking')
+if(!Object.hasOwn(claimNotes,progress)||history.some(line=>line.name===j.name&&line.progress===progress))progress=null;history.push({name:j.name,text:reply,handoff:Boolean(pair),requestedDoc,influence,connection,mood,personal,progress,voteAtTurn:positions[who],voteChange:previousVote!==positions[who]?previousVote+' → '+positions[who]:null});if(interjection)history.push(interjection);cited=[];discuss()}catch(error){history.pop();log();$('#mode').textContent=(error.message||'Connection failed')+'. Your draft is ready to retry.'}finally{busy=false;$('#player-position').disabled=false;$('#msg').readOnly=false;if(document.activeElement===document.body)$('#msg').focus({preventScroll:true});$('#send').disabled=$('#vote').disabled=$('#person').disabled=false}}
 function debriefExchange(lines) {
   const exchanges=[]
   for(let i=0;i<lines.length-1;i++){

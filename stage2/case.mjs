@@ -14,11 +14,57 @@ export const jurors=[
   {name:'Kit',age:25,stance:'Not guilty',opening:'Someone had actually folded all those birds. That sounds like a curtain-call protest to me. Why spoil your own ending?'},
   {name:'Martin',age:60,stance:'Guilty',opening:'Robin promised a memorable ending and the audience got one. Add the warning from Jo and it’s quite a coincidence.'}
 ]
+export const sceneVisual = 'Overcast rainy day outside tall rain-streaked windows overlooking a misty classical dome and city rooftops; coats hanging on wooden hooks to the left, a potted plant on a cabinet to the right, and a wooden jury table with manila folders.'
+
 export const backgrounds={
-  Ruth:'Retired after thirty years doing alterations. Grew up over a launderette in Hull. Her late husband Peter did the down clues in the crossword. Daughter Helen lives nearby. Makes Sunday pancakes with her grandson. Warm, dry humour; private about Peter’s last weeks.',
-  Priya:'Workshop supervisor, 46. Restores radios with her sister, prefers early shifts. Cautious about reading too much into signatures.',
-  Kit:'Cinema projectionist, 25. Shares a flat, sketches buildings on days off. Sympathetic to mistakes during a rush, sometimes too readily.',
-  Martin:'Retired market trader, 60. Grows beans on an allotment. Protective of buyers and slow to excuse sellers who ignore warnings.'
+  Ruth:{
+    appearance:'Silver-grey hair in a neat high bun, round gold-rimmed glasses, a deep plum-burgundy knitted cardigan over a cream top, and a brown leather-strap watch on her left wrist.',
+    work:'Retired after thirty years doing alterations. Brides would bring me a photograph and a dress two sizes too small, and we generally found a way.',
+    roots:'Grew up over a launderette in Hull. Mum taught me to turn a collar before she trusted me with the till.',
+    family:'My husband Peter died six years ago. My daughter Helen lives nearby. On Sundays my grandson comes round to make pancakes.',
+    leisure:'Saturday crossword saved for Sunday breakfast, leaving the down clues till last the way Peter used to.',
+    recentPast:'Sat on the Mercer Hall jury recently and spent yesterday evening mending a coat lining while the rain hammered the glass.',
+    upcoming:'Taking my grandson to the botanical gardens this Saturday and making Sunday pancakes as usual.',
+    values:'I like being the person people can depend on. The difficult bit was learning to let Helen do the same for me.',
+    boundary:'I’ll tell you about Peter, love. His last weeks are ours, though.',
+    temperament:'Warm, dry humour; enjoys neighbourly chat, grows brisk when someone probes grief.'
+  },
+  Priya:{
+    appearance:'Long dark wavy hair braided over her right shoulder, small gold hoop earrings, a thin gold pendant necklace, a gold bangle and gold rings, wearing a deep teal collared blouse.',
+    work:'Workshop supervisor at an electrical repair shop, 46. I prefer the early shifts before the phones start ringing.',
+    roots:'Grew up in Leicester above my parents’ hardware shop. Learned to read a wiring diagram before I could ride a bike.',
+    family:'Close with my younger sister Kavita; we live ten minutes apart and still share a workbench on weekends.',
+    leisure:'Restoring vintage valve radios with Kavita—she claims first choice of station once we get a signal.',
+    recentPast:'Before court this morning I left a 1960s Bush radio half-open on the bench waiting for a replacement capacitor.',
+    upcoming:'Meeting Kavita on Saturday to finish the radio repair and catching a train to Leicester to visit our parents next weekend.',
+    values:'Careful with details; cautious about reading certainty into a signature or a single account.',
+    boundary:'I’m happy to talk shop, not about my old marriage.',
+    temperament:'Composed, observant, dryly witty; appreciates precision and patience.'
+  },
+  Kit:{
+    appearance:'Tousled curly ginger-auburn hair, light freckles across the cheeks and nose, wearing a chunky mustard-gold cable-knit sweater.',
+    work:'Cinema projectionist at an independent two-screen picture house, 25. Half the job is checking prints and keeping the booth cool.',
+    roots:'Grew up in Bristol near the harbour. Used to sneak into afternoon matinees with a sketchbook.',
+    family:'Share a cramped flat with two mates from film school; my mum still sends me cuttings from the Bristol paper.',
+    leisure:'Sketching old cinema fronts and rooflines on days off—the best details are always above the entrance where nobody looks.',
+    recentPast:'Ran a late-night 35mm double bill on Tuesday and spent yesterday morning sketching the wet stonework outside the court.',
+    upcoming:'Covering the Friday night classic screening once jury duty wraps, then heading to Bristol for my mum’s birthday next month.',
+    values:'Sympathetic to honest mistakes made in a rush, though sometimes too quick to give people the benefit of the doubt.',
+    boundary:'My flatmates’ dramas are theirs to tell, not mine.',
+    temperament:'Curious, expressive, easygoing; warms up quickly when someone takes an interest in craft.'
+  },
+  Martin:{
+    appearance:'Wavy salt-and-pepper hair, neatly trimmed grey beard, wearing an olive-green collared overshirt over a cream button-up shirt, a gold wedding band on his left ring finger, and a dark-strap watch on his left wrist.',
+    work:'Retired market trader, 60. Ran a fruit-and-veg stall for thirty-five years and still wake up at five out of habit.',
+    roots:'Born and raised in South London, two streets back from the old market square.',
+    family:'Married to Brenda for thirty-two years; our daughter Claire moved to Brighton last spring.',
+    leisure:'Growing runner beans and tomatoes on an allotment—always plant a row too many and end up leaving bags on neighbours’ doorsteps.',
+    recentPast:'Staked down the bean canes against this rain before catching the bus here; Brenda packed me a thermos of tea for the morning.',
+    upcoming:'Driving down to Brighton on Sunday to help Claire put up bookshelves, then digging over the winter beds next week.',
+    values:'Protective of customers and bystanders; slow to excuse anyone who brushes past a clear warning.',
+    boundary:'Brenda’s health is between us—I’ll keep that private.',
+    temperament:'Blunt, grounded, dryly humorous once he trusts you; respects straight talk over cleverness.'
+  }
 }
 export const reasoning={
   Ruth:'Take seriously that Robin heard Jo. Weigh what Jo could actually see, and whether the warning covered the passage.',

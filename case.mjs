@@ -20,39 +20,53 @@ export function asksJurorAge(message, juror) {
   return /^(?:(?:hey|hi|so|please) )?(?:(?:can|may|could) i ask |(?:can|could) you tell me )?(?:how old (?:are you|you are)|what(?: is|'s) your age|your age)(?: please)?$/.test(question)
 }
 
+export const sceneVisual = 'Warm afternoon sunlight coming through two tall windows with wooden Venetian blinds, golden foliage and a classical building outside, sage-green walls, dark wood wainscoting, and a polished wooden jury table with manila folders.'
+
 export const backgrounds = {
   Ruth: {
+    appearance: 'Silver-grey hair in a neat high bun, round gold-rimmed glasses, a rust-orange knitted cardigan over a cream blouse, and a brown leather-strap watch on her left wrist.',
     work: 'I retired after thirty years doing alterations. Brides would bring me a photograph and a dress two sizes too small. We generally found a way.',
     roots: 'I grew up over a launderette in Hull. Mum taught me to turn a collar before she trusted me with the till.',
     family: 'My husband Peter died six years ago. My daughter Helen lives nearby. On Sundays my grandson comes round to make pancakes, and I get to wash the ceiling afterwards.',
     leisure: 'I save the Saturday crossword for Sunday breakfast. Peter used to do the down clues and I still leave those till last.',
+    recentPast: 'Earlier this week I hemmed a pair of navy trousers for Helen and spent Tuesday afternoon clearing out the pantry.',
+    upcoming: 'After jury service finishes I’m taking my grandson to the botanical gardens on Saturday, then Sunday pancakes as usual.',
     values: 'I like being the person people can depend on. The difficult bit was learning to let Helen do the same for me.',
     boundary: 'I’ll tell you about Peter, love. His last weeks are ours, though.',
     temperament: 'Warm, dry humour. Enjoys two or three neighbourly exchanges. Grows brisk when someone keeps probing grief.'
   },
   Leon: {
+    appearance: 'Short curly dark hair, a dark indigo denim button-up work shirt over a grey crew-neck T-shirt, and a metal wristwatch on his left wrist.',
     work: 'I repair buses on the early shift. I started as an apprentice at seventeen. First job I ever finished alone was a heater that only failed when the bus turned left.',
     roots: 'Coventry, in a terrace behind the depot. My older brother used to bring broken radios home and dare me to get a tune out of them.',
     family: 'My partner Jo works evenings. We leave each other notes by the kettle. My brother Ellis is still close enough to borrow my tools.',
     leisure: 'Five-a-side on Thursdays. I play in goal because I volunteered once and apparently that’s a contract for life.',
+    recentPast: 'Before court this week I spent Monday rebuilding a stubborn alternator on route 14 and finally got my socket set back from Ellis.',
+    upcoming: 'I’ve got five-a-side Thursday night, and Jo and I have booked a weekend up in the Peak District next month.',
     values: 'I like fixing something and seeing it work. Sometimes I rush to a diagnosis because it sounds like the last fault I saw.',
     boundary: 'Jo and I keep our money between us. I’ll leave that there.',
     temperament: 'Plain-spoken, reserved with strangers. Answers a friendly question willingly, then gets impatient sooner than the others.'
   },
   Mae: {
+    appearance: 'Chin-length dark black bob with soft bangs, small gold hoop earrings, and a warm mustard-yellow button-up collared shirt.',
     work: 'I do sound at a little theatre. Most nights the job is getting a whisper all the way to the back row without anybody noticing me.',
     roots: 'I grew up in Leeds. My aunt lent me a tape recorder when I was nine. I spent a fortnight interviewing everyone on our landing.',
     family: 'I share a flat with my cousin Nina. She cooks when I’m on matinees and I take her little boy to the library on Saturdays.',
     leisure: 'I collect sounds on my walks. My favourite is a loose drain cover near our flat. Two buses crossing it make a surprisingly good drum fill.',
+    recentPast: 'Last weekend I rigged the wireless mics for a local touring play and walked through the park recording rain on the bandstand roof.',
+    upcoming: 'Once this trial wraps I’m back in the sound booth for tech week on Monday, and taking Nina’s boy to the library on Saturday morning.',
     values: 'I enjoy changing my mind. Admitting it out loud is harder, especially when I’ve been clever about my first answer.',
     boundary: 'You can ask about me. Nina’s little boy gets to keep his own story.',
     temperament: 'Curious, playful, happy to trade stories longer than Leon. Protective when someone presses about her nephew.'
   },
   Idris: {
+    appearance: 'Bald with a neatly trimmed salt-and-pepper beard, wearing a dark forest-green textured knit sweater over a light beige collared checked shirt.',
     work: 'I run a neighbourhood bakery with my sister Amina. She does the books. I’m the one downstairs at four trying to judge the dough in a cold kitchen.',
     roots: 'I grew up in Newport. Dad baked on Fridays and never wrote a quantity down. It took me years to get his loaf right.',
     family: 'My wife Sal and I have two grown sons. The youngest rings me for recipes and then tells me what he changed.',
     leisure: 'I keep an allotment. Every year I plant too many runner beans and every August the neighbours see me coming.',
+    recentPast: 'Amina covered the four o’clock bake for me this morning so I could make it here on time; yesterday I finally cleared the autumn weeds off the allotment.',
+    upcoming: 'Tonight I’m refreshing the sourdough starter for tomorrow’s loaves, and next Sunday Sal and I are having both boys round for dinner.',
     values: 'I hate feeling hurried into giving an answer. I used to mistake whoever spoke first in a meeting for whoever knew most.',
     boundary: 'I’d sooner let my sons speak for themselves about that.',
     temperament: 'Patient, thoughtful, likes a pause. Offers a gentle change of subject before becoming firm about repeated private questions.'
