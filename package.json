@@ -5,7 +5,9 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node server.mjs",
-    "gpt54": "zsh start-gpt54.zsh"
+    "gpt54": "zsh start-gpt54.zsh",
+    "stage2": "RD_CASE=2 PORT=4187 node server.mjs",
+    "stage2:gpt54": "RD_CASE=2 PORT=4188 zsh start-gpt54.zsh"
   },
   "keywords": [],
   "author": "",

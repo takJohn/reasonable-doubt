@@ -10,15 +10,20 @@ The jury room’s illustrated art style was inspired by Kevin Ngo’s [Last Lant
 
 ## How to play
 
-1. Open **Evidence** to read the witness statement, badge log, uniform register, testimony, cash record and timeline. You can reopen the folder throughout the case.
-2. Choose **Take your seat** and cast your initial vote. **Undecided** is a valid starting position.
-3. Select a portrait to talk to that juror. Their nameplate shows their current vote. Type a question and press **Enter** or choose **Speak**. Use **Shift+Enter** for a new line.
-4. To bring an exhibit into the conversation, open it and choose **Cite in discussion**, then explain why it matters. Another juror may interject. **Read transcript** lets you revisit what everyone said.
-5. Choose **Call final vote** when you are ready. You can return to the discussion before casting your vote. A unanimous guilty or not guilty vote settles the case. A split decision or an undecided juror leaves the jury hung. The debrief revisits your opening vote and use of evidence.
+1. Open **Evidence** to read the six exhibits and inspect the site **floorplan**. You can reopen the folder at any point during deliberation from the top of the panel.
+2. Choose **Take your seat** and cast your initial vote. **Undecided** is a valid starting position, and you can update your own position at any time during the discussion.
+3. Select a portrait to talk to that juror. Their nameplate shows their current vote, and you can also ask one juror to explain their view directly to another by naming them. Type a question and press **Enter** or choose **Speak** (**Shift+Enter** for a new line).
+4. To bring evidence into the conversation, open an exhibit and choose **Cite in discussion**. You can **pair up to two exhibits side by side** to test contradictions or show how two records fit together.
+5. How you argue matters as much as what you cite. You can ask what would change a juror’s mind, acknowledge their underlying concern, ask them to walk through how an event actually happened step by step, or bring up concessions won elsewhere at the table. Other jurors may interject—especially if someone changes their vote or misstates another juror’s position.
+6. Use **Notes** to review concessions and vote shifts won so far (with one-click insertion into your reply) and to jot down private case notes. Use **Read transcript** to revisit the full conversation.
+7. Choose **Straw poll** at any time for a non-binding check of the room—either a **show of hands** or an anonymous **secret ballot**, where wavering jurors may reveal hidden doubt before they are ready to flip aloud.
+8. Choose **Call final vote** when you are ready. You can note your strongest remaining doubt or return to the discussion before casting your vote. A unanimous guilty or not guilty vote settles the case; a split decision or an undecided juror leaves the jury hung. The debrief compares your votes, revisits a key exchange, gives you space to reflect and lets you move straight on to **Stage 2 · The Last Cue**.
 
 ## Run locally
 
 **Practice mode.** Download the repository and open `Reasonable-Doubt.html` in a modern browser. This self-contained edition uses authored replies and needs no API key. To run the source version, use Node.js 22 or newer with npm, run `npm start` from the project directory and open <http://127.0.0.1:4173/>.
+
+**Returning jurors & Stage 2.** Finish the Mercer Hall case on the Node server and choose **Move on to Stage 2 · The Last Cue** from the debrief (or open `/stage2/` on the same server). Ruth returns for the second case and can recall earlier exchanges, including personal conversations. Completed conversations are stored locally under `~/.reasonable-doubt/memories`, and a browser cookie links your sittings. Live AI receives selected excerpts when you speak to a returning juror.
 
 **Live AI conversations.** On macOS or another system with zsh, run `npm run gpt54` and open <http://127.0.0.1:4174/>. The launcher uses your `OPENAI_API_KEY` environment variable or prompts privately for the key. Live mode sends the case and recent dialogue to GPT-5.4 through the local Node server and uses your OpenAI API credits. Keep your key out of the repository.
 

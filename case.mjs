@@ -1,3 +1,4 @@
+import {practiceSmallTalk} from './small-talk.mjs'
 export const docs=[
 ['01','Witness statement','Leah Moss','“I saw someone leave the cash office. I recognised the green work jacket. Sam wears one like that. Their back was towards me the whole time.”'],
 ['02','Access log','Door controller','20:46:12 — Badge 014, assigned to Sam Bell, unlocked the cash-office corridor. The reader records the badge number. There is no camera at this door.'],
@@ -68,20 +69,33 @@ const personalTopics = [
 
 export function practicePersonal(message, juror, history) {
   if (/\b(Sam|Leah|defendant|witness|evidence|badge|jacket|case|verdict)\b/i.test(message)) return null
+  if(juror.name==='Mae'){
+    const last=history.at(-2)
+    if (/\b(?:tape recorder|got you into sound|start(?:ed)? recording)\b/i.test(message)) return backgrounds.Mae.roots
+    if (/\b(?:drain cover|recordings|collect sounds)\b/i.test(message)) {
+      return last?.text===backgrounds.Mae.leisure
+        ? 'The first bus makes it rattle and the second catches it just as it settles. I’ve stood there with my headphones on looking like I’m waiting for a bus I never catch.'
+        : backgrounds.Mae.leisure
+    }
+    if (/\b(?:your earrings|your theatre|your cousin)\b/i.test(message)){
+      if (/earrings/i.test(message))return 'Cheers. One of the few perks of working backstage is nobody tells me what to wear. What caught your eye?'
+      return /cousin/i.test(message)?backgrounds.Mae.family:backgrounds.Mae.work
+    }
+    if(last?.name==='Mae' && last.personal && /^(?:really|go on|tell me more|how so)[?!. ]*$/i.test(message.trim())){
+      if(last.text===backgrounds.Mae.work)return backgrounds.Mae.roots
+      if(last.text===backgrounds.Mae.roots)return backgrounds.Mae.leisure
+    }
+  }
   const age = asksJurorAge(message, juror)
   const topic = personalTopics.find(([, pattern]) => pattern.test(message))?.[0]
-  if (!age && !topic) return null
-  const recent = history.filter(line => line.name === juror.name)
-  const lastCase = recent.findLastIndex(line => !line.personal)
-  const count = recent.length - lastCase - 1
-  const limit = {Ruth: 3, Leon: 2, Mae: 4, Idris: 3}[juror.name]
-  if (count >= limit) return {
-    Ruth: 'Another time, love. What did you make of Leah’s statement?',
-    Leon: 'Look, I’ve answered a few of these. Can we get back to the badge?',
-    Mae: 'I could talk all afternoon, but we do owe Sam our attention. Where were we?',
-    Idris: 'Let’s leave it there for today. I’d like to hear what you think about the timing.'
+  const reply = age ? 'I’m '+juror.age+'.' : backgrounds[juror.name][topic]
+  const bridge = {
+    Ruth: 'Shall we give Leah’s statement another look, love?',
+    Leon: 'Where were we with that badge entry?',
+    Mae: 'Before I lose my thread, what did you make of those jackets?',
+    Idris: 'Shall we go back to the timing for a moment?'
   }[juror.name]
-  return age ? 'I’m '+juror.age+'.' : backgrounds[juror.name][topic]
+  return practiceSmallTalk(message, juror.name, history, reply, bridge)
 }
 
 // Leave one uninterrupted player exchange after a juror cuts in.
@@ -92,28 +106,90 @@ export function canInterject(history) {
 
 export function practiceInterjection(history, speaker, reply) {
   if (!canInterject(history)) return null
+  const question=history.at(-1)
+  const discussion=reply+' '+(question?.text||'')
+  // Opening statements introduce the case. Check what was actually debated since then.
+  const start=history.findIndex(line=>line.name==='You')
+  const recent=history.slice(Math.max(start,history.length-8)).map(line=>line.text).join(' ')+' '+reply
   const challenges = [
-    [2, /jacket|wearer|face|identif/i, 'The register lists six jackets. What picked Sam out from the other five?'],
-    [1, /badge|corridor/i, 'Sam admits going down the corridor. What does the badge add to what we already know?'],
-    [3, /minutes|time|counts/i, 'Leah gave an estimate. Would your argument still hold if she was a few minutes out?']
+    [2, /jacket|wearer|recognis|identif/i, /six|other wearers|matching jackets/i, 'The register lists six jackets. What picked Sam out from the other five?'],
+    [1, /badge|corridor/i, /admits?|admitted|own account|fetch.{0,15}phone/i, 'Sam admits going down the corridor. What does the badge add to what we already know?'],
+    [3, /minutes|timing|20:50|four minutes/i, /estimat|approximate/i, 'Leah estimated the time afterwards. Would your argument still hold if she was a few minutes out?'],
+    [0, /cash|drawer|office/i, /phone/i, 'Sam says the phone was on the shelf. What would distinguish fetching it from taking the cash?']
   ]
-  for (const [index, topic, text] of challenges) {
-    if (index !== speaker && topic.test(reply + " " + (history.at(-1)?.text || "")) && !history.some(line => line.text === text)) {
-      return {name: jurors[index].name, text, interjection: true}
+  for (const [index, topic, alreadyDiscussed, text] of challenges) {
+    if (index!==speaker && topic.test(discussion) && !alreadyDiscussed.test(recent) && !history.some(line=>line.text===text)) {
+      return {name:jurors[index].name,text,interjection:true}
     }
   }
   return null
 }
 
+// Leon's stated test compares what the two sources independently establish.
+export function answersLeon(message, accessConceded) {
+  const text=message.toLowerCase().replaceAll('’', "'")
+  const sameVisit=/\b(?:both|same visit|same fact|same thing|only (?:puts?|places?|shows?|establishes?)|only on (?:his|the) way there)\b/.test(text)
+  const visit=/\b(?:corridor|visit|access|there|went in|entered)\b/.test(text)
+  const missingLink=/\b(?:neither|nothing|nobody|no one|no evidence|no link|not|never|doesn't|does not|can't|cannot|didn't|did not|don't|do not)\b.{0,65}\b(?:drawer|cash|theft|took|taking|stole|stealing)\b/.test(text)
+  return missingLink && ((sameVisit && visit) || (accessConceded && /\b(?:badge|log|account|corridor|visit|both|neither|there)\b/.test(text)))
+}
+
 export function practiceDoubt(message) {
   const text = message.toLowerCase().replaceAll('’', "'")
-  const identityGap = /(?:couldn.t|could not|didn.t|did not|never|unable to) (?:see|identify|recognise).{0,25}(?:face|sam|person)|(?:six|several|other|multiple).{0,30}(?:same jacket|identical jacket|green jacket)/.test(text)
+  const identityGap = /never saw.{0,25}(?:face|sam|person)|(?:couldn.t|could not|didn.t|did not|never|unable to) (?:see|identify|recognise).{0,25}(?:face|sam|person)|(?:six|several|other|multiple).{0,30}(?:same jacket|identical jacket|green jacket)/.test(text)
   const accessGap = /badge|corridor|being there/.test(text) && /(?:doesn.t|does not|cannot|can.t|fails to) (?:show|prove|establish|tell).{0,50}(?:took|stole|drawer|theft)/.test(text)
-  return identityGap || accessGap
+  const timingGap = /count|half.hour|time window|20:30|21:00/.test(text) && /(?:cannot|can't|doesn't|does not|don't|do not|no way to) (?:tell|show|pinpoint|place|prove|say).{0,45}(?:when|visit|moment|took|taking)/.test(text)
+  return [identityGap&&'identification',accessGap&&'access',timingGap&&'timing'].filter(Boolean)
 }
 
 export const claimNotes = {
   identification: 'now doubts the identification',
-  access: 'now distinguishes corridor access from taking the cash',
+  access: 'accepts that the badge places Sam at the corridor door. Who took the cash is still an open question',
   timing: 'now doubts the precise timing'
+}
+
+export const standards=[{'topic': 'identification', 'text': 'I’d reconsider if Leah recognised something that several people there could have been wearing.'}, {'topic': 'access', 'text': 'I’d want to know whether the badge puts Sam at the drawer or only on the way there.'}, {'topic': 'identification', 'text': 'I’d take identification more seriously if Leah described something that singled Sam out among the staff.'}, {'topic': 'timing', 'text': 'Narrow the loss down to the visit and I’d give that timing a lot more weight.'}]
+export const consensusQuestion='If three people all believed Leah about the jacket, how many people actually saw it?'
+
+export const discussionQuestions=[
+  [
+    0,
+    "It’s that Leah knew him. Can we read exactly what she says she recognised?"
+  ],
+  [
+    1,
+    "It’s the timing that caught my eye. Could we look at what the reader actually recorded?"
+  ],
+  [
+    2,
+    "I keep coming back to the jackets. Shall we check how many the register actually accounts for?"
+  ],
+  [
+    4,
+    "I can place both counts. What happened between them is harder. Can we look at the times together?"
+  ]
+]
+export const persuasionCues={
+  concessions:[
+    {fact:/sam (?:was there|went (?:in|down)|entered|had access)|sam.s badge opened/,reply:'I’ll give you something in return. We can put Sam in the corridor. I can’t point to an entry in that log that puts his hand in the drawer.'},
+    {fact:/six (?:green )?(?:work )?jackets|leah (?:only saw|never saw|couldn.t see)/,reply:'Then we agree on the limit of the identification. I still give the visit some weight because Sam himself describes it.'}
+  ],
+  authority:{source:/manager|leah/,reply:'Which part are we trusting them on? The manager counted the money. Leah saw someone leave. Neither account describes seeing cash change hands.'},
+  urgency:'I’d like to get home too. Before we call it, can anyone narrow the loss down inside that half hour?',
+  unity:'We’re sitting on the same jury. If someone at the other end of the table made that point about the badge, would we hear them out too?'
+}
+
+export function coalitionReaction(flippedIndex, newVote, positions) {
+  if (newVote !== 'Not guilty') return null
+  if (flippedIndex === 1 && positions[0] === 'Guilty') {
+    return { name: 'Ruth', text: 'You were the one who cared most about that badge, Leon — if you’re letting it go, that leaves me standing on Leah’s sighting alone.', interjection: true }
+  }
+  if (flippedIndex === 0 && positions[1] === 'Guilty') {
+    return { name: 'Leon', text: 'Hang on, Ruth — without your confidence in Leah’s sighting, my corridor timing doesn’t carry the whole room either.', interjection: true }
+  }
+  if (flippedIndex === 3 && positions.some((v, i) => i !== 3 && v === 'Guilty')) {
+    const holdout = positions[0] === 'Guilty' ? 'Ruth' : 'Leon'
+    return { name: holdout, text: 'I hear you, Idris, though a half-hour window still doesn’t explain away Sam being right there at 20:46.', interjection: true }
+  }
+  return null
 }

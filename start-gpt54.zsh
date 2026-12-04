@@ -8,5 +8,5 @@ fi
 export LLM_API_KEY="$OPENAI_API_KEY"
 export LLM_BASE_URL=https://api.openai.com/v1
 export LLM_MODEL=gpt-5.4
-export PORT=4174
+export PORT=${PORT:-4174}
 exec node server.mjs
