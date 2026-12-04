@@ -363,10 +363,21 @@ function sync(){
     targetFocus=0
   }
   seatMood.fill('neutral')
+  const activeSpeakers=new Set()
   for(const el of document.querySelectorAll('.exchange .line')){
     const who=(el.querySelector('strong')?.textContent||'').split(' · ')[0].trim()
     const idx=names.indexOf(who)
-    if(idx>=0)seatMood[idx]=el.dataset.mood||'talking'
+    if(idx>=0)activeSpeakers.add(idx)
+  }
+  const latestMood=['','','','']
+  for(const el of document.querySelectorAll('.past .line')){
+    const who=(el.querySelector('strong')?.textContent||'').split(' · ')[0].trim()
+    const idx=names.indexOf(who)
+    if(idx>=0 && el.dataset.mood)latestMood[idx]=el.dataset.mood
+  }
+  for(let i=0;i<4;i++){
+    if(latestMood[i]==='happy' || latestMood[i]==='angry')seatMood[i]=latestMood[i]
+    else if(activeSpeakers.has(i))seatMood[i]=latestMood[i]||'talking'
   }
   if(renderer&&painting&&(motion.matches||document.hidden)){
     focusLight.value.set(targetSeat,targetFocus)
