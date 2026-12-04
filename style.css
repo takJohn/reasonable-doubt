@@ -177,3 +177,26 @@ main #desk,main:has(.exchange) #desk{display:block;padding:0 clamp(12px,4vw,60px
 .notes-list{margin:8px 0 14px;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
 .notes-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;background:#f2e7cf;border-left:3px solid #40747a;font-size:14px}
 .notes-list li button{flex:0 0 auto;padding:4px 9px;font-size:12px;background:#284637;color:#fff3d8}
+
+/* Stage 2 — rainy slate-teal / greenish-blue palette */
+body.stage2{background:#0f1c22}
+body.stage2 header{background:#13242b;border-bottom-color:#6d8c94}
+body.stage2 header small{color:#b6cad0}
+body.stage2 main,body.stage2 main:has(.exchange){background:linear-gradient(#233138,#122229 80%)}
+body.stage2 main .hero,body.stage2 main:has(.exchange) .hero{background:#23373f;border-bottom-color:#6d8c94}
+body.stage2 main .shade{background:linear-gradient(0deg,#14222878,transparent 22%)}
+body.stage2 main:has(.exchange) .seat-prompt{background:#182f37f5;border-left-color:#9bc0ca}
+body.stage2 .portrait-target span{background:#1c2e36;border-color:#7898a1}
+body.stage2 .portrait-target.chosen span,body.stage2 .portrait-target:hover:enabled span{background:#d7e7e9;color:#17272e;outline-color:#7ea6b0;box-shadow:0 3px 12px #0f1c22}
+body.stage2 #desk #play,body.stage2 #desk #play:has(.exchange){background:#eae8de;color:#223035;border-color:#7e989f}
+body.stage2 #desk #play .panel-heading label,body.stage2 #play:has(.exchange) label,body.stage2 #play:has(.exchange) .note,body.stage2 #play:has(.exchange) small{color:#4d656d}
+body.stage2 #play .exchange{background:#f7f6f0;border-left-color:#5f838d}
+body.stage2 .exchange .line strong,body.stage2 .past .line strong{color:#2b515c}
+body.stage2 #play #send,body.stage2 #play .row button:not(#vote),body.stage2 #play>button,body.stage2 #play .final-ballot button:not(.resume),body.stage2 .notes-list li button{background:#1e414a;color:#eef6f7;border-color:#4b747f;box-shadow:0 2px 0 #10252b}
+body.stage2 #play #vote,body.stage2 #play .final-ballot .resume{color:#2e4850;border-color:#7b969e}
+body.stage2 #play .panel-heading .evidence-quick,body.stage2 #folder-open{background:#c5d8da;color:#1b2d33;border-color:#76959e;box-shadow:0 2px 0 #5b7880}
+body.stage2 #play .panel-heading .tool-btn{background:#e2eceb;color:#1b2d33;border-color:#87a2aa;box-shadow:0 2px 0 #6b858d}
+body.stage2 #play .panel-heading .evidence-quick:hover,body.stage2 #play .panel-heading .tool-btn:hover,body.stage2 #folder-open:hover{background:#d8e7e9}
+body.stage2 .cite-chip{background:#d3e2e4;color:#1c2d33;border-color:#7a98a1}
+body.stage2 #folder,body.stage2 dialog{background:#eef1ec;border-color:#7a969e}
+body.stage2 #play textarea{background:#fbfcf9;border-color:#8ca4ab}

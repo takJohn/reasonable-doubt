@@ -118,8 +118,8 @@ function portraitMaterial(fgTex,bgTex,talkTex,happyTex,angryTex){
           float aw=hasAngry>.5?pick4(angryWeight,i):0.;
           if(tw+hw+aw<.005)continue;
           vec2 c=faces[i]+vec2(0.,16.);
-          if(abs(p.x-c.x)>108. || abs(p.y-c.y)>126.)continue;
-          float m=softMask(p,c,vec2(96.,116.));
+          if(abs(p.x-c.x)>88. || abs(p.y-c.y)>108.)continue;
+          float m=softMask(p,c,vec2(76.,98.));
           if(m>.001){
             if(tw>.005)base=mix(base,texture2D(talkMap,uv).rgb,m*tw);
             if(hw>.005)base=mix(base,texture2D(happyMap,uv).rgb,m*hw);
