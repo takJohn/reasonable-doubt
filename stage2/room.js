@@ -34,7 +34,7 @@ const parallax={value:new T.Vector2(0,0)}
 const talkWeight={value:new T.Vector4(0,0,0,0)}
 const happyWeight={value:new T.Vector4(0,0,0,0)}
 const angryWeight={value:new T.Vector4(0,0,0,0)}
-let steadySpeaker=-1,steadyMood='talking'
+const seatMood=['neutral','neutral','neutral','neutral']
 let targetSeat=.5,targetFocus=0,pointerX=0,pointerY=0
 window.addEventListener('pointermove',e=>{
   const w=window.innerWidth,h=window.innerHeight
@@ -244,7 +244,7 @@ try{
       layout()
       let last=0
       function setMoodStatic(){
-        const is=(i,m)=>steadySpeaker===i&&steadyMood===m?1:0
+        const is=(i,m)=>seatMood[i]===m?1:0
         talkWeight.value.set(is(0,'talking'),is(1,'talking'),is(2,'talking'),is(3,'talking'))
         happyWeight.value.set(is(0,'happy'),is(1,'happy'),is(2,'happy'),is(3,'happy'))
         angryWeight.value.set(is(0,'angry'),is(1,'angry'),is(2,'angry'),is(3,'angry'))
@@ -271,7 +271,7 @@ try{
           const ty=pointerY*.75
           parallax.value.x+=(tx-parallax.value.x)*.08
           parallax.value.y+=(ty-parallax.value.y)*.08
-          const is=(i,m)=>steadySpeaker===i&&steadyMood===m?1:0
+          const is=(i,m)=>seatMood[i]===m?1:0
           talkWeight.value.x+=(is(0,'talking')-talkWeight.value.x)*.14
           talkWeight.value.y+=(is(1,'talking')-talkWeight.value.y)*.14
           talkWeight.value.z+=(is(2,'talking')-talkWeight.value.z)*.14
@@ -318,17 +318,15 @@ function sync(){
   }else{
     targetFocus=0
   }
-  const spoken=[...document.querySelectorAll('.exchange .line')].map(el=>{
+  seatMood.fill('neutral')
+  for(const el of document.querySelectorAll('.exchange .line')){
     const who=(el.querySelector('strong')?.textContent||'').split(' · ')[0].trim()
     const idx=names.indexOf(who)
-    return idx>=0?{idx,mood:el.dataset.mood||'talking'}:null
-  }).filter(Boolean)
-  const latest=spoken.at(-1)
-  steadySpeaker=latest?latest.idx:-1
-  steadyMood=latest?latest.mood:'talking'
+    if(idx>=0)seatMood[idx]=el.dataset.mood||'talking'
+  }
   if(renderer&&painting&&(motion.matches||document.hidden)){
     focusLight.value.set(targetSeat,targetFocus)
-    const is=(i,m)=>steadySpeaker===i&&steadyMood===m?1:0
+    const is=(i,m)=>seatMood[i]===m?1:0
     talkWeight.value.set(is(0,'talking'),is(1,'talking'),is(2,'talking'),is(3,'talking'))
     happyWeight.value.set(is(0,'happy'),is(1,'happy'),is(2,'happy'),is(3,'happy'))
     angryWeight.value.set(is(0,'angry'),is(1,'angry'),is(2,'angry'),is(3,'angry'))

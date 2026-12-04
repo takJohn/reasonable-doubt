@@ -16,8 +16,7 @@ The jury room’s illustrated art style was inspired by Kevin Ngo’s [Last Lant
 4. To bring evidence into the conversation, open an exhibit and choose **Cite in discussion**. You can **pair up to two exhibits side by side** to test contradictions or show how two records fit together.
 5. How you argue matters as much as what you cite. You can ask what would change a juror’s mind, acknowledge their underlying concern, ask them to walk through how an event actually happened step by step, or bring up concessions won elsewhere at the table. Other jurors may interject—especially if someone changes their vote or misstates another juror’s position.
 6. Use **Notes** to review concessions and vote shifts won so far (with one-click insertion into your reply) and to jot down private case notes. Use **Read transcript** to revisit the full conversation.
-7. Choose **Straw poll** at any time for a non-binding check of the room—either a **show of hands** or an anonymous **secret ballot**, where wavering jurors may reveal hidden doubt before they are ready to flip aloud.
-8. Choose **Call final vote** when you are ready. You can note your strongest remaining doubt or return to the discussion before casting your vote. A unanimous guilty or not guilty vote settles the case; a split decision or an undecided juror leaves the jury hung. The debrief compares your votes, revisits a key exchange, gives you space to reflect and lets you move straight on to **Stage 2 · The Last Cue**.
+7. Choose **Call final vote** when you are ready. You can note your strongest remaining doubt or return to the discussion before casting your vote. A unanimous guilty or not guilty vote settles the case; a split decision or an undecided juror leaves the jury hung. The debrief compares your votes, revisits a key exchange, gives you space to reflect and lets you move straight on to **Stage 2 · The Last Cue**.
 
 ## Run locally
 

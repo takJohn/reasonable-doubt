@@ -64,16 +64,16 @@ export const floorplans = {
       <text x="495" y="64" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" letter-spacing="1.6" fill="#4f5a63">BACKSTAGE PASSAGE</text>
       <!-- Folded curtain wall (sightline blocker) -->
       <path d="M370 112 Q358 124 370 136 Q382 148 370 160 Q358 172 370 184 Q382 196 370 208" stroke="#7d2c28" stroke-width="7" fill="none" stroke-linecap="round"/>
-      <text x="322" y="218" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-weight="600" fill="#7d2c28">Folded curtain</text>
+      <text x="312" y="164" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-weight="600" fill="#7d2c28" stroke="#eae2cf" stroke-width="4" paint-order="stroke">Folded curtain</text>
       <!-- Costume rail & grey wisp -->
-      <rect x="488" y="88" width="84" height="22" fill="#d3c5ad" stroke="#333c42" stroke-width="1.6"/>
-      <text x="530" y="126" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#333c42">Costume rail</text>
-      <ellipse cx="520" cy="82" rx="36" ry="15" fill="#9ea8b0" fill-opacity="0.55" stroke="#535d66" stroke-dasharray="3 3"/>
-      <text x="520" y="85" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-style="italic" fill="#2c3338">Grey wisp</text>
+      <rect x="488" y="108" width="84" height="22" fill="#d3c5ad" stroke="#333c42" stroke-width="1.6"/>
+      <text x="530" y="146" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#333c42">Costume rail</text>
+      <ellipse cx="524" cy="80" rx="38" ry="15" fill="#9ea8b0" fill-opacity="0.55" stroke="#535d66" stroke-dasharray="3 3"/>
+      <text x="524" y="84" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-style="italic" fill="#2c3338">Grey wisp</text>
       <!-- Alf -->
-      <circle cx="536" cy="176" r="9" fill="#496070" stroke="#253138" stroke-width="1.8"/>
-      <text x="536" y="201" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="600" fill="#253138">Alf (dresser)</text>
-      <text x="536" y="216" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-style="italic" fill="#525d66">couldn’t see Robin</text>
+      <circle cx="536" cy="184" r="9" fill="#496070" stroke="#253138" stroke-width="1.8"/>
+      <text x="536" y="209" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="600" fill="#253138">Alf (dresser)</text>
+      <text x="536" y="224" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-style="italic" fill="#525d66">couldn’t see Robin</text>
       <!-- Prompt corner box at bottom -->
       <rect x="255" y="241" width="180" height="84" fill="#f1e6cf" stroke="#333c42" stroke-width="2.2"/>
       <text x="345" y="314" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" letter-spacing="1.4" fill="#685741">PROMPT CORNER</text>
@@ -84,13 +84,13 @@ export const floorplans = {
       <text x="415" y="295" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="600" fill="#1b332a">Robin</text>
       <!-- Alarm bell -->
       <circle cx="422" cy="256" r="6" fill="#a83226" stroke="#2c2218" stroke-width="1.5"/>
-      <text x="468" y="260" text-anchor="start" font-family="ui-monospace,monospace" font-size="10" fill="#8a281e">ALARM 20:46:21</text>
+      <text x="444" y="260" text-anchor="start" font-family="ui-monospace,monospace" font-size="10" fill="#8a281e">ALARM 20:46:21</text>
       <!-- Jo's sightline to stage (clear) & blocked to passage -->
       <path d="M298 266 L205 168" stroke="#8b5a2b" stroke-width="1.8" stroke-dasharray="6 4"/>
       <path d="M312 267 L365 186" stroke="#a83226" stroke-width="1.6" stroke-dasharray="3 4"/>
-      <text x="342" y="234" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-style="italic" fill="#8a281e">blocked</text>
+      <text x="314" y="226" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-style="italic" fill="#8a281e" stroke="#eae2cf" stroke-width="4" paint-order="stroke">blocked</text>
       <!-- Robin's sightline into passage -->
-      <path d="M391 264 L504 98" stroke="#2f5a4a" stroke-width="2" stroke-dasharray="6 4"/>
+      <path d="M391 264 L504 96" stroke="#2f5a4a" stroke-width="2" stroke-dasharray="6 4"/>
     </svg>`
   }
 }

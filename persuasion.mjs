@@ -66,25 +66,6 @@ export function faceSavingFrame(message) {
   return /\b(?:easy to (?:assume|read it that way)|reading (?:it|the exhibits?|them) (?:again|closer|together)|at first glance|makes sense why you|natural to think)\b/i.test(message)
 }
 
-// Secret straw poll: jurors who have conceded a point or built rapport may soften in secret before flipping aloud.
-export function runStrawPoll(jurors, positions, playerVote, history, secret) {
-  const votes = positions.map((publicVote, i) => {
-    if (!secret) return publicVote
-    const name = jurors[i].name
-    const hasConcession = history.some(line => line.name === name && line.progress)
-    const warmth = history.filter(line => line.name === name && (line.connection === 'warmth' || line.connection === 'spark')).length
-    if (publicVote === 'Guilty' && (hasConcession || warmth >= 2)) return 'Undecided'
-    if (publicVote === 'Undecided' && hasConcession) return 'Not guilty'
-    return publicVote
-  })
-  const all = [...votes, playerVote]
-  const tally = ['Guilty', 'Not guilty', 'Undecided'].map(v => ({ vote: v, count: all.filter(x => x === v).length }))
-  const publicGuilty = [...positions, playerVote].filter(x => x === 'Guilty').length
-  const secretGuilty = all.filter(x => x === 'Guilty').length
-  const shifted = secret && (secretGuilty !== publicGuilty || votes.some((v, i) => v !== positions[i]))
-  return { secret, tally, shifted }
-}
-
 export const reflectionByInfluence={
   empathy:'Naming the juror’s underlying concern opened the room. What were they trying to protect?',
   mechanism:'Walking through how the event actually happened tested the story. Which step failed to hold up?',

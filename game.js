@@ -1,11 +1,11 @@
-import {roomCorrection,practiceInquiry,admitsRevision,persuasionMove,asksForStandard,appealsToRoom,roomReply,reflectionByInfluence,detectsEmpathyLabel,asksMechanism,faceSavingFrame,runStrawPoll} from './persuasion.mjs'
+import {roomCorrection,practiceInquiry,admitsRevision,persuasionMove,asksForStandard,appealsToRoom,roomReply,reflectionByInfluence,detectsEmpathyLabel,asksMechanism,faceSavingFrame} from './persuasion.mjs'
 import {practiceCivility,practiceBanterAside,practiceConnection,relationshipWith,connectionChange} from './small-talk.mjs'
 import {discussionQuestions,persuasionCues,standards,consensusQuestion,docs,jurors,practicePersonal,practiceInterjection,answersLeon,practiceDoubt,claimNotes,coalitionReaction} from './case.mjs'
 import {ballotReply} from './ballot.mjs'
 import {invitedExchange,practiceExchange,turnContext,practiceRecall} from './conversation-memory.mjs'
 import {floorplans} from './floorplan.mjs'
 const $=s=>document.querySelector(s),play=$('#play'),dialog=$('#exhibit'),votes=['Guilty','Not guilty','Undecided']
-let stage=0,who=0,cited=[],opened=0,initial='',currentVote='',model=false,modelName='',busy=false,history=[],positions=jurors.map(j=>j.stance),lastStrawPoll=null
+let stage=0,who=0,cited=[],opened=0,initial='',currentVote='',model=false,modelName='',busy=false,history=[],positions=jurors.map(j=>j.stance)
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 function heading(k,t){return '<div class="panel-heading"><div><label>'+k+'</label><h2>'+t+'</h2></div></div>'}
 const iconPaths={
@@ -78,22 +78,6 @@ function openNotes(){
   }
   notesDialog.showModal()
 }
-const pollDialog=document.createElement('dialog')
-pollDialog.id='poll-dialog'
-pollDialog.innerHTML='<form method="dialog"><button aria-label="Close straw poll">Close ×</button></form><label>NON-BINDING CHECK</label><h2>Call a straw poll</h2><p>Take the temperature of the room without ending deliberation.</p><div class="poll-options"><button type="button" id="poll-secret"><strong>Secret ballot</strong><small>Anonymous folded slips — wavering jurors may reveal hidden doubt.</small></button><button type="button" id="poll-public"><strong>Show of hands</strong><small>Quick count of everyone’s current public position.</small></button></div>'
-document.body.append(pollDialog)
-function triggerStrawPoll(secret){
-  pollDialog.close()
-  if(stage!==2||busy)return
-  const res=runStrawPoll(jurors,positions,currentVote,history,secret)
-  lastStrawPoll=res
-  const counts=res.tally.map(t=>t.count+' '+t.vote.toLowerCase()).join(' · ')
-  const extra=res.shifted?' Someone at the table voted more cautiously in secret than they did aloud.':secret?' The folded slips match the public positions around the table.':''
-  history.push({name:'Room',text:(secret?'Secret straw poll: ':'Show of hands: ')+counts+'.'+extra,personal:true,roomEvent:true})
-  log()
-}
-pollDialog.querySelector('#poll-secret').onclick=()=>triggerStrawPoll(true)
-pollDialog.querySelector('#poll-public').onclick=()=>triggerStrawPoll(false)
 function briefing(){stage=0;play.innerHTML=heading('01 / CASE BRIEFING','The missing takings')+'<p>Six hundred pounds disappeared from the cash office at Mercer Hall. Sam Bell admits entering the corridor that evening. Did Sam take the money?</p><p>The prosecution points to the jacket and the badge entry. The defence says both fit Sam’s account of collecting a phone. Review the exhibits, then take your seat alongside four other jurors.</p>';button('Take your seat',()=>ballot(false),play,'chair').className='take-seat'}
 let reservation=''
 function ballot(final){stage=final?3:1;play.innerHTML=heading(final?'04 / FINAL VOTE':'02 / INITIAL VOTE',final?'Where do you stand?':'Your first impression')+'<p>'+ (final?'The jury needs a unanimous verdict. An unresolved vote leaves the jury hung.':'Your opening vote is shared with the other jurors. You can reconsider during deliberation.')+'</p><div class="'+(final?'final-ballot vote-choices':'row vote-choices')+'"></div>';if(final){
@@ -121,7 +105,7 @@ function makeJurorButtons() {
     choice.setAttribute('aria-pressed',String(index===who))
   })
 }
-function discuss(){stage=2;play.innerHTML=heading('03 / DELIBERATION','Around the table')+'<fieldset id="person"><legend>Jury positions</legend></fieldset><section class="exchange" aria-live="polite"></section><div id="citation" class="note"></div><div class="composer"><textarea id="msg" maxlength="900" rows="2" aria-label="Your argument" placeholder="What do you want to say?"></textarea><div class="row"><button id="send" title="Enter to speak · Shift+Enter for a new line">'+icon('talk')+'Speak ↵</button><button id="vote">'+icon('ballot')+'Call final vote</button></div></div><footer class="dialogue-footer"><p class="note" id="mode" role="status"></p><label>Your position <select id="player-position"></select></label><details class="transcript"><summary>'+icon('transcript')+'Read transcript</summary><div class="past"></div></details></footer>';const tools=document.createElement('div');tools.className='panel-tools';play.querySelector('.panel-heading').append(tools);button('Evidence',()=>folder.showModal(),tools,'clip').className='evidence-quick';button('Notes',openNotes,tools,'transcript').className='tool-btn';button('Straw poll',()=>pollDialog.showModal(),tools,'ballot').className='tool-btn';makeJurorButtons();$('#send').onclick=turn;
+function discuss(){stage=2;play.innerHTML=heading('03 / DELIBERATION','Around the table')+'<fieldset id="person"><legend>Jury positions</legend></fieldset><section class="exchange" aria-live="polite"></section><div id="citation" class="note"></div><div class="composer"><textarea id="msg" maxlength="900" rows="2" aria-label="Your argument" placeholder="What do you want to say?"></textarea><div class="row"><button id="send" title="Enter to speak · Shift+Enter for a new line">'+icon('talk')+'Speak ↵</button><button id="vote">'+icon('ballot')+'Call final vote</button></div></div><footer class="dialogue-footer"><p class="note" id="mode" role="status"></p><label>Your position <select id="player-position"></select></label><details class="transcript"><summary>'+icon('transcript')+'Read transcript</summary><div class="past"></div></details></footer>';const tools=document.createElement('div');tools.className='panel-tools';play.querySelector('.panel-heading').append(tools);button('Evidence',()=>folder.showModal(),tools,'clip').className='evidence-quick';button('Notes',openNotes,tools,'transcript').className='tool-btn';makeJurorButtons();$('#send').onclick=turn;
 const selector=$('#player-position')
 votes.forEach(v=>selector.add(new Option(v,v)))
 selector.value=currentVote
@@ -140,7 +124,7 @@ function dialogueLine(line) {
       (!line.voteChange && line.voteAtTurn?' <b>Vote stays '+esc(line.voteAtTurn.toLowerCase())+'.</b>':'')+'</p>'
     : ''
   const vote=line.voteChange?'<p class="jury-update vote-update"><b>Vote changed</b> · '+esc(line.voteChange)+'</p>':''
-  const cls='line'+(line.name==='You'?' player-line':'')+(line.roomEvent?' room-event':'')
+  const cls='line'+(line.name==='You'?' player-line':'')
   const moodAttr=line.mood?' data-mood="'+esc(line.mood)+'"':''
   return '<div class="'+cls+'"'+moodAttr+'><strong>'+esc(line.name)+(line.invitedBy?' · replying to '+esc(line.invitedBy):line.interjection?' · interjecting':'')+'</strong><p>'+esc(line.text)+'</p>'+exhibit+reasoning+vote+'</div>'
 }
@@ -149,8 +133,7 @@ function log(selectedOnly=false) {
   play.querySelector("h2").textContent="Talking to "+name
   const lastQuestion = history.findLastIndex(line => line.name === 'You')
   const replies = history.slice(lastQuestion + 1)
-  const latestRoom = history.at(-1)?.roomEvent ? [history.at(-1)] : null
-  const current = selectedOnly ? [history.findLast(line=>line.name===name)] : latestRoom ? latestRoom : lastQuestion < 0 ? [history[who]] : replies.length ? [history[lastQuestion],...replies] : [history[lastQuestion]]
+  const current = selectedOnly ? [history.findLast(line=>line.name===name)] : lastQuestion < 0 ? [history[who]] : replies.length ? [history[lastQuestion],...replies] : [history[lastQuestion]]
   $('.exchange').innerHTML = current.map(dialogueLine).join('')
   const invitation=current.find(line=>Number.isInteger(line?.requestedDoc) && docs[line.requestedDoc])
   if(invitation){
@@ -173,7 +156,7 @@ const asksAboutAgreement=/\b(?:who (?:else )?agrees with you|does (?:anyone|anyb
 if(pair){
   let exchange
   if(model){
-    const r=await fetch('/turn',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({who,invited:pair.listener,history:context.recent,earlier:context.earlier,roomArguments:context.roomArguments,positions,stance:previousVote,bond,pledged,openingVote:initial,playerVote:currentVote,pairedDocs,strawPoll:lastStrawPoll})})
+    const r=await fetch('/turn',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({who,invited:pair.listener,history:context.recent,earlier:context.earlier,roomArguments:context.roomArguments,positions,stance:previousVote,bond,pledged,openingVote:initial,playerVote:currentVote,pairedDocs})})
     if(!r.ok)throw Error((await r.text()).slice(0,350))
     exchange=await r.json()
     if(exchange.interjection?.invitedBy!==j.name)throw Error('The invited reply did not arrive')
@@ -194,7 +177,7 @@ else if(recalled){reply=recalled;personal=true}else if(!model && !manners && ask
 }else if(!model && !manners && appealsToRoom(msg) && primaryDoc===null && !/\b(?:badge|jackets?|drawer|Leah|cash|Jo|Alf|passage|warning|birds|haze)\b/i.test(msg)){
   influence='consensus';reply=roomReply(positions,currentVote,consensusQuestion)
 }else if(manners){reply=manners.reply;signal=manners.connection;personal=true}else{const authored=model?null:(ballotReply(msg,initial,currentVote)??practicePersonal(msg,j,history))
-if(authored){reply=authored;personal=true;interjection=practiceBanterAside(history,jurors,who)}else if(model){const r=await fetch('/turn',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({who,history:context.recent,earlier:context.earlier,roomArguments:context.roomArguments,stance:positions[who],positions,bond,pledged,openingVote:initial,playerVote:currentVote,pairedDocs,strawPoll:lastStrawPoll})});if(!r.ok)throw Error((await r.text()).slice(0,350));let a=await r.json();reply=a.reply;requestedDoc=a.requestedDoc;influence=a.influence;signal=a.connection;mood=a.mood;personal=a.personal===true;positions[who]=a.stance;interjection=a.interjection;progress=a.progress}else{
+if(authored){reply=authored;personal=true;interjection=practiceBanterAside(history,jurors,who)}else if(model){const r=await fetch('/turn',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({who,history:context.recent,earlier:context.earlier,roomArguments:context.roomArguments,stance:positions[who],positions,bond,pledged,openingVote:initial,playerVote:currentVote,pairedDocs})});if(!r.ok)throw Error((await r.text()).slice(0,350));let a=await r.json();reply=a.reply;requestedDoc=a.requestedDoc;influence=a.influence;signal=a.connection;mood=a.mood;personal=a.personal===true;positions[who]=a.stance;interjection=a.interjection;progress=a.progress}else{
 const gaps=practiceDoubt(msg)
 if(pairedDocs.includes(0)&&pairedDocs.includes(2)&&!gaps.includes('identification'))gaps.push('identification')
 if(pairedDocs.includes(1)&&pairedDocs.includes(3)&&!gaps.includes('access'))gaps.push('access')
@@ -302,7 +285,7 @@ let pendingSave=Promise.resolve()
 function archiveSitting(){
   pendingSave=(async()=>{
     try{
-      const response=await fetch('/stage-memory',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sitting,history})})
+      const response=await fetch('/stage-memory',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({sitting,history})})
       if(!response.ok)throw Error()
       note.textContent='Your conversations are saved for returning jurors.'
     }catch{

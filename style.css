@@ -108,6 +108,7 @@ header h1{font-size:clamp(22px,2.2vw,30px)}
 #play:has(#reflection) details{margin-top:10px}
 .action-icon{display:inline-block;vertical-align:-.23em;margin-right:.45em;pointer-events:none}
 .folder-rail{max-width:960px;margin:0 auto;padding-left:clamp(12px,2.4vw,30px)}
+main:has(.exchange) .folder-rail{display:none}
 #folder-open{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:5px 16px 7px;background:#dfc694;color:#392f20;border:1px solid #a88c5c;border-top:0;border-radius:0 0 8px 8px;box-shadow:0 3px 5px #10180f55;font:600 14px Georgia,serif}
 #folder-open:hover{background:#f0d9ac}
 main,main:has(.exchange){display:block;min-height:calc(100svh - 52px);background:linear-gradient(#342a21,#15241e 80%)}
@@ -169,8 +170,6 @@ main #desk,main:has(.exchange) #desk{display:block;padding:0 clamp(12px,4vw,60px
 #play .panel-heading .evidence-quick:hover,#play .panel-heading .tool-btn:hover{background:#f0d9ac;filter:none}
 #play .exchange .line.player-line{padding:6px 0;opacity:.82}
 #play .exchange .line.player-line p{font:italic 15px/1.4 Georgia,serif;color:#524636}
-#play .exchange .line.room-event{background:#efe5cf;padding:8px 12px;margin:4px 0;border-left:3px solid #7d6238;border-radius:2px}
-#play .exchange .line.room-event p{font:500 15px/1.45 'Helvetica Neue',Arial,sans-serif;color:#392f20}
 .cite-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .cite-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;background:#e4d3b0;color:#332a1d;border:1px solid #a88c5c;border-radius:3px;font:600 12px/1.3 ui-monospace,monospace}
 .cite-chip button{padding:0 3px;background:transparent;color:#5a462b;border:0;box-shadow:none;font:700 14px/1 system-ui}
@@ -178,7 +177,3 @@ main #desk,main:has(.exchange) #desk{display:block;padding:0 clamp(12px,4vw,60px
 .notes-list{margin:8px 0 14px;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
 .notes-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;background:#f2e7cf;border-left:3px solid #40747a;font-size:14px}
 .notes-list li button{flex:0 0 auto;padding:4px 9px;font-size:12px;background:#284637;color:#fff3d8}
-.poll-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.poll-options button{padding:12px 10px;text-align:left;background:#284637;color:#fff3d8;border:1px solid #56705a}
-.poll-options button small{display:block;margin-top:4px;font:400 12px/1.35 'Helvetica Neue',Arial,sans-serif;letter-spacing:0;color:#dfd4bb}
-@media(max-width:520px){.poll-options{grid-template-columns:1fr}}
