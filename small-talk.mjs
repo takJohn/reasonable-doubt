@@ -6,6 +6,7 @@ export function socialTurn(message, history, name) {
   if (/\b(?:evidence|verdict|guilty|exhibit|witness|drawer|cash|timing|identification|alarm|badge|sam|leah|robin|vote|voted|testimony|case|haze)\b/i.test(message)) return false
   if (youthfulAppearance.test(message) || flirtyLine.test(message) || resemblance.test(message) || /\b(?:handsome|good.looking|beautiful|gorgeous|flattering|flirting|hobbies|weekends?|married|your family|your partner|your favourite|your favorite|your hobbies)\b/i.test(message)) return true
   if (/\b(?:what do you do for (?:work|fun|a living)|in your (?:spare|free) time|where (?:did you grow up|are you from)|tell me about yourself|what music|your job|your earrings|your hometown|your childhood|what do you enjoy|how are you|how was your day|what do you like doing|your interests)\b/i.test(message)) return true
+  if (/\b(?:cardigan|sweater|jumper|glasses|blouse|overshirt|pancakes|bakery|sourdough|allotment|runner beans|tomatoes|valve radios?|cinema|projectionist|crossword|grandson)\b/i.test(message)) return true
   if (name==='Mae' && /\b(?:your theatre|your recordings|field recording|drain cover|your cousin|your tape recorder)\b/i.test(message)) return true
   const last=history.slice(0,-1).findLast(line=>line.name!=='You' && !line.interjection)
   // Let an ongoing personal exchange continue unless the player takes up deliberation.
