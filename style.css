@@ -191,6 +191,15 @@ main #desk,main:has(.exchange) #desk{display:block;padding:0 clamp(12px,4vw,60px
 .rapport-pill.rapport-strain { background: #f6e3de; color: #7a2a1e; border: 1px solid #c99286; }
 .rapport-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; font-size: 13px; color: #52483b; }
 .rapport-summary .rapport-pill { margin-left: 0; }
+#play .exchange .line.thinking-line {
+  padding: 6px 0 2px;
+  color: #5e5344;
+  font: italic 14.5px/1.4 Georgia, serif;
+  animation: rd-think-pulse 2.2s ease-in-out infinite;
+}
+body.stage2 #play .exchange .line.thinking-line { color: #466068; }
+@keyframes rd-think-pulse { 0%, 100% { opacity: .62; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #play .exchange .line.thinking-line { animation: none; opacity: .85; } }
 .panel-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 #play .panel-heading .evidence-quick,#play .panel-heading .tool-btn{display:inline-flex;align-items:center;padding:6px 12px;background:#dfc694;color:#392f20;border:1px solid #a88c5c;box-shadow:0 2px 0 #9f8356;font:600 13px Georgia,serif}
 #play .panel-heading .tool-btn{background:#f4ead4}

@@ -138,6 +138,84 @@ export function rapportState(bond) {
   return null
 }
 
+const characterBeats = {
+  Ruth: [
+    'Ruth adjusts her glasses and considers…',
+    'Ruth turns the detail over quietly…',
+    'Ruth glances back at her folder…'
+  ],
+  Leon: [
+    'Leon leans forward, testing the link…',
+    'Leon checks the timing in his head…',
+    'Leon weighs whether the pieces connect…'
+  ],
+  Mae: [
+    'Mae tilts her head, listening closely…',
+    'Mae tests the alternative against the record…',
+    'Mae taps her pen lightly on the folder…'
+  ],
+  Idris: [
+    'Idris takes a quiet breath before answering…',
+    'Idris checks the half-hour window again…',
+    'Idris weighs both sides without rushing…'
+  ],
+  Priya: [
+    'Priya traces the sight lines in her head…',
+    'Priya checks the wording of the statements…',
+    'Priya pauses, testing what each witness could see…'
+  ],
+  Kit: [
+    'Kit leans in, turning the detail over…',
+    'Kit glances back at the case folder…',
+    'Kit weighs what Robin could have meant…'
+  ],
+  Martin: [
+    'Martin folds his arms and thinks it through…',
+    'Martin checks the sequence of events…',
+    'Martin pauses before speaking…'
+  ]
+}
+
+const socialBeats = {
+  Ruth: ['Ruth smiles slightly, gathering a thought…', 'Ruth pauses, a memory crossing her face…'],
+  Leon: ['Leon relaxes a fraction, thinking it over…', 'Leon glances across the table before answering…'],
+  Mae: ['Mae cracks a small smile, thinking back…', 'Mae leans on her elbow, choosing her words…'],
+  Idris: ['Idris nods slowly, taking a moment…', 'Idris pauses with a quiet smile…'],
+  Priya: ['Priya looks up from her notes with a dry smile…', 'Priya pauses, considering how to put it…'],
+  Kit: ['Kit grins, thinking back…', 'Kit shifts in his chair, ready to answer…'],
+  Martin: ['Martin gives a low chuckle, thinking it over…', 'Martin leans back a moment before answering…']
+}
+
+export function thinkingBeats(name, { pairedDocs = [], docs = [], personal = false, listenerName = null } = {}) {
+  if (listenerName) {
+    return [
+      `${name} turns toward ${listenerName}…`,
+      `${listenerName} listens, checking their own notes…`,
+      `${name} and ${listenerName} weigh the point across the table…`
+    ]
+  }
+  if (pairedDocs.length === 2 && docs[pairedDocs[0]] && docs[pairedDocs[1]]) {
+    const a = docs[pairedDocs[0]][0], b = docs[pairedDocs[1]][0]
+    return [
+      `${name} lays Exhibit ${a} beside Exhibit ${b}…`,
+      `${name} checks how the two records line up…`,
+      ...(characterBeats[name] || [`${name} considers the two exhibits…`])
+    ]
+  }
+  if (pairedDocs.length === 1 && docs[pairedDocs[0]]) {
+    const a = docs[pairedDocs[0]][0]
+    return [
+      `${name} turns back to Exhibit ${a}…`,
+      `${name} checks the exact wording…`,
+      ...(characterBeats[name] || [`${name} pauses before answering…`])
+    ]
+  }
+  if (personal) {
+    return socialBeats[name] || [`${name} pauses with a thought…`, `${name} gathers a reply…`]
+  }
+  return characterBeats[name] || [`${name} considers your point…`, `${name} glances back at the record…`]
+}
+
 export function connectionChange(history, name, signal) {
   if (signal==='friction') return signal
   if (signal==='repair') {
