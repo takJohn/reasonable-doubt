@@ -64,7 +64,7 @@ $('#cite').onclick=()=>{
 }
 const notesDialog=document.createElement('dialog')
 notesDialog.id='notes-dialog'
-notesDialog.innerHTML='<form method="dialog"><button aria-label="Close notes">Close ×</button></form><label>CASE NOTEBOOK</label><h2>Concessions & notes</h2><div id="concessions-wrap"></div><label for="case-scratchpad">Your private notes</label><textarea id="case-scratchpad" rows="4" maxlength="2000" placeholder="Track contradictions, timelines, or questions to raise…"></textarea>'
+notesDialog.innerHTML='<form method="dialog"><button aria-label="Close notes">Close ×</button></form><label>CASE NOTEBOOK</label><h2>What changed</h2><div id="concessions-wrap"></div><label for="case-scratchpad">Your private notes</label><textarea id="case-scratchpad" rows="4" maxlength="2000" placeholder="Track contradictions, timelines, or questions to raise…"></textarea>'
 document.body.append(notesDialog)
 const scratchpad=notesDialog.querySelector('#case-scratchpad')
 try{scratchpad.value=sessionStorage.getItem('rd_notes_1')||''}catch{}
@@ -79,7 +79,7 @@ function openNotes(){
     : ''
   wrap.innerHTML=rapportHtml+(items.length
     ? '<ul class="notes-list">'+items.map((l,i)=>'<li><span><b>'+esc(l.name)+'</b>: '+esc(l.progress?claimNotes[l.progress]:l.voteChange)+'</span><button type="button" data-use="'+i+'">Cite in reply</button></li>').join('')+'</ul>'
-    : '<p class="note">No concessions won yet. Challenge specific assumptions to record them here.</p>')
+    : '<p class="note">Nothing has shifted yet. As views or votes change around the table, they’ll appear here.</p>')
   for(const btn of wrap.querySelectorAll('button[data-use]'))btn.onclick=()=>{
     const l=items[Number(btn.dataset.use)]
     const snippet=l.progress?'Earlier '+l.name+' '+claimNotes[l.progress]+'. ':'Earlier '+l.name+' changed their vote ('+l.voteChange+'). '
@@ -155,13 +155,14 @@ function log(selectedOnly=false) {
   }
   $('.past').innerHTML = history.map(dialogueLine).join('')
 }
-async function turn(){let msg=$('#msg').value.trim();if(busy)return;if(!msg){$('#mode').textContent='Type your question in the message box first.';$('#msg').focus();return}busy=true;$('#player-position').disabled=true;$('#send').disabled=$('#vote').disabled=$('#person').disabled=true;const pair=invitedExchange(msg,jurors,who);if(pair)who=pair.speaker;const j=jurors[who],primaryDoc=cited[0]??null,pairedDocs=[...cited],claim={name:'You',text:msg,doc:primaryDoc,docs:pairedDocs,to:j.name};history.push(claim);log();$('#msg').readOnly=true;let thinkingTimer=null,thinkingEl=null
+async function turn(){let msg=$('#msg').value.trim();if(busy)return;if(!msg){$('#mode').textContent='Type your question in the message box first.';$('#msg').focus();return}busy=true;$('#player-position').disabled=true;$('#send').disabled=$('#vote').disabled=$('#person').disabled=true;const pair=invitedExchange(msg,jurors,who);if(pair)who=pair.speaker;const j=jurors[who],primaryDoc=cited[0]??null,pairedDocs=[...cited],claim={name:'You',text:msg,doc:primaryDoc,docs:pairedDocs,to:j.name};history.push(claim);log();$('#msg').value='';$('#msg').readOnly=true;let thinkingTimer=null,thinkingEl=null
 if(model){
   const beats=thinkingBeats(j.name,{pairedDocs,docs,personal:!pair&&primaryDoc==null&&socialTurn(msg,history,j.name),listenerName:pair?jurors[pair.listener].name:null}).slice(0,2)
+  const dots='<span class="think-dots" aria-hidden="true"><span></span><span></span><span></span></span>'
   thinkingEl=document.createElement('div');thinkingEl.className='line thinking-line';thinkingEl.setAttribute('role','status');thinkingEl.setAttribute('aria-live','polite')
-  thinkingEl.innerHTML='<em>'+esc(beats[0])+'</em>'
+  thinkingEl.innerHTML='<em>'+esc(beats[0])+'</em>'+dots
   $('.exchange').append(thinkingEl)
-  if(beats[1])thinkingTimer=setTimeout(()=>{thinkingEl.innerHTML='<em>'+esc(beats[1])+'</em>'},3800)
+  if(beats[1])thinkingTimer=setTimeout(()=>{thinkingEl.innerHTML='<em>'+esc(beats[1])+'</em>'+dots},3800)
 }else{$('#mode').textContent='Waiting for '+j.name+' to reply…'}
 const previousVote=positions[who];let reply, interjection, progress
 const bond=relationshipWith(history,j.name)
@@ -290,7 +291,7 @@ if(!pair && !personal){
 }
 const connection=connectionChange(history,j.name,signal)
 if(!mood)mood=signal==='friction'||(bond.strain&&signal!=='repair')?'angry':(signal==='warmth'||signal==='spark'||(personal&&!manners)?'happy':'talking')
-if(!Object.hasOwn(claimNotes,progress)||history.some(line=>line.name===j.name&&line.progress===progress))progress=null;const flipped=previousVote!==positions[who];if(flipped)sound.voteFlip();else sound.reply(mood);history.push({name:j.name,text:reply,handoff:Boolean(pair),requestedDoc,influence,connection,mood,personal,progress,voteAtTurn:positions[who],voteChange:flipped?previousVote+' → '+positions[who]:null});if(interjection)history.push(interjection);cited=[];discuss()}catch(error){history.pop();log();$('#mode').textContent=(error.message||'Connection failed')+'. Your draft is ready to retry.'}finally{if(thinkingTimer)clearTimeout(thinkingTimer);if(thinkingEl)thinkingEl.remove();busy=false;$('#player-position').disabled=false;$('#msg').readOnly=false;if(document.activeElement===document.body)$('#msg').focus({preventScroll:true});$('#send').disabled=$('#vote').disabled=$('#person').disabled=false}}
+if(!Object.hasOwn(claimNotes,progress)||history.some(line=>line.name===j.name&&line.progress===progress))progress=null;const flipped=previousVote!==positions[who];if(flipped)sound.voteFlip();else sound.reply(mood);history.push({name:j.name,text:reply,handoff:Boolean(pair),requestedDoc,influence,connection,mood,personal,progress,voteAtTurn:positions[who],voteChange:flipped?previousVote+' → '+positions[who]:null});if(interjection)history.push(interjection);cited=[];discuss()}catch(error){history.pop();log();$('#msg').value=msg;$('#mode').textContent=(error.message||'Connection failed')+'. Your draft is ready to retry.'}finally{if(thinkingTimer)clearTimeout(thinkingTimer);if(thinkingEl)thinkingEl.remove();busy=false;$('#player-position').disabled=false;$('#msg').readOnly=false;if(document.activeElement===document.body)$('#msg').focus({preventScroll:true});$('#send').disabled=$('#vote').disabled=$('#person').disabled=false}}
 function debriefExchange(lines) { return pickDebriefExchange(lines) }
 
 const sitting=crypto.randomUUID()
@@ -330,10 +331,10 @@ function finish(v){
   }
   if(exchange){
     const {question,answer,interjection}=exchange
-    const exhibit=docs[question.doc]
+    const docIds=(question.docs?.length?question.docs:(question.doc!=null?[question.doc]:[])).filter(d=>docs[d])
     const topic=inferDebriefTopic(exchange,progressMatchers,['identification','access','identification','access','timing','timing'])
     prompt=(answer.voteChange&&questions[topic])||questions[topic]||reflectionByInfluence[answer.influence]||prompt
-    const record=exhibit?'<details><summary>Revisit exhibit '+esc(exhibit[0])+' · '+esc(exhibit[1])+'</summary><p>'+esc(exhibit[3])+'</p></details>':''
+    const record=docIds.map(d=>'<details><summary>Revisit exhibit '+esc(docs[d][0])+' · '+esc(docs[d][1])+'</summary><p>'+esc(docs[d][3])+'</p></details>').join('')
     play.insertAdjacentHTML('beforeend','<h3>A moment from your deliberation</h3><section class="debrief-lines">'+
       [question,answer,...(interjection?[interjection]:[])].map(dialogueLine).join('')+'</section>'+record)
   }else{
@@ -341,9 +342,10 @@ function finish(v){
     play.insertAdjacentHTML('beforeend','<h3>An opening view to revisit</h3>'+dialogueLine({name:opening.name,text:opening.opening}))
     prompt='What would you ask '+opening.name+' to check before relying on that opening impression?'
   }
-  if(reservation.trim())prompt='What in the record gave that concern weight, and how did you weigh it in your final vote?'
-  play.insertAdjacentHTML('beforeend','<h3>Your reflection</h3><label class="reflection-prompt" for="reflection">'+prompt+'</label>'+
-    '<textarea id="reflection" rows="2" maxlength="1200" placeholder="Optional · Write your thoughts here"></textarea>')
+  if(!reservation.trim()){
+    play.insertAdjacentHTML('beforeend','<h3>Your reflection</h3><label class="reflection-prompt" for="reflection">'+prompt+'</label>'+
+      '<textarea id="reflection" rows="2" maxlength="1200" placeholder="Optional · Write your thoughts here"></textarea>')
+  }
   if(history.some(line=>line.to)){note.textContent='Saving conversations…';play.append(note);archiveSitting()}
   const actions=document.createElement('div')
   actions.className='row'
