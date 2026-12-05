@@ -33,21 +33,21 @@ const server=http.createServer(async(req,res)=>{
    req.setEncoding('utf8')
  let raw=''
    for await(const chunk of req){raw+=chunk;if(raw.length>8000000){res.writeHead(413).end();return}}
-   await saveMercer(req,res,JSON.parse(raw),jurors.map(j=>j.name));return
+   await saveMercer(req,res,JSON.parse(raw),jurors.map(j=>j.name),stageNum);return
  }
  if(path==='stage-memory' && req.method==='GET' && stageNum>=2){
    const name=new URL(req.url,'http://localhost').searchParams.get('juror')
    if(!jurors.some(j=>j.name===name)){res.writeHead(400).end();return}
    res.setHeader('Cache-Control','no-store')
    res.setHeader('Content-Type','application/json')
-   res.end(JSON.stringify(await pastExchanges(req,name)));return
+   res.end(JSON.stringify(await pastExchanges(req,name,stageNum)));return
  }
  if(path==='status'){res.end(JSON.stringify({model:!!model,modelName:model}));return}
  if(path==='turn'&&req.method==='POST'&&model){
  req.setEncoding('utf8')
  let raw='';for await(const part of req){raw+=part;if(raw.length>250000)throw Error()}
  const {who,invited,history,stance,positions,playerVote,openingVote,bond,pledged,earlier=[],roomArguments=[],pairedDocs=[]}=JSON.parse(raw);const j=jurors[who];if(!j)throw Error()
- const past=stageNum>=2?recall(await pastExchanges(req,j.name),history.at(-1).text):[]
+ const past=stageNum>=2?recall(await pastExchanges(req,j.name,stageNum),history.at(-1).text):[]
  const memoryNote='Earlier exchanges are verbatim memories belonging to the addressed juror. Distinguish earlier sittings (Mercer Hall or The Last Cue) from the current sitting. Use a relevant callback naturally when it answers the player; do not invent shared history. Memories of a previous case are never evidence for this verdict. Previous-case memories belong only to returning jurors. In this sitting everyone heard the public deliberation. Use relevant arguments made to anyone at the table when evaluating your own sticking point. Attribute them to whoever said them and do not ask the player to repeat a point already established. If you cannot recall a detail, say so.'
  const allowInterjection=canInterject(history)
  const allowBanter=canInterruptBanter(history,j.name)
