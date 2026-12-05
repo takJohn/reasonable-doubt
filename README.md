@@ -22,7 +22,7 @@ The jury room’s illustrated art style was inspired by Kevin Ngo’s [Last Lant
 
 ## Run locally
 
-**Practice mode.** Download the repository and open `Reasonable-Doubt.html` in a modern browser. This self-contained edition uses authored replies and needs no API key. To run the source version, use Node.js 22 or newer with npm, run `npm start` from the project directory and open <http://127.0.0.1:4173/>.
+**Practice mode.** Download the repository and open `Reasonable-Doubt.html` in a modern browser. This self-contained Stage 1 edition uses authored replies and needs no server or API key (rebuild it anytime with `npm run build:standalone`). To play both Stage 1 and Stage 2 from source, use Node.js 22 or newer with npm, run `npm start` from the project directory and open <http://127.0.0.1:4173/>.
 
 **Returning jurors & private local memory (Stage 2).** Finish the Mercer Hall case on the Node server and choose **Move on to Stage 2 · The Last Cue** from the debrief (or open `/stage2/` on the same server). Ruth returns for the second case and remembers earlier exchanges from your latest Stage 1 sitting, including personal conversations and small talk, and live AI receives selected excerpts when you speak to her. All memories stay strictly private and local on your machine under `~/.reasonable-doubt/memories` (outside the repository, never uploaded to GitHub, and completely offline when running with Qwen4), linked across sittings via a local browser cookie. To start with a clean slate, delete `~/.reasonable-doubt/memories`.
 
