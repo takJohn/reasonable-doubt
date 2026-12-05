@@ -6,6 +6,8 @@ Reasonable Doubt is a short, text-driven jury game built with Three.js. Across t
 
 ![The four Mercer Hall jurors with their current votes above the conversation with Ruth](deliberation.jpg)
 
+![Stage 2 · The Last Cue — Ruth, Priya, Kit and Martin above the conversation with Priya](deliberation-stage2.jpg)
+
 The jury room’s illustrated art style was inspired by Kevin Ngo’s [Last Lantern](https://github.com/kevintngo/last-lantern).
 
 ## How to play
