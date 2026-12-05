@@ -82,3 +82,31 @@ export function practiceRecall(message,history,name,past=[]) {
   const where=options===past?'At Mercer Hall, ':'Earlier, '
   return where+(item.to===name?'you said to me':'you said to '+item.to)+' “'+item.player+'” I said “'+item.juror+'”'
 }
+
+export function pickDebriefExchange(lines) {
+  const exchanges=[]
+  for(let i=0;i<lines.length-1;i++){
+    const question=lines[i], answer=lines[i+1]
+    if(question.name!=='You'||answer.name!==question.to||answer.personal)continue
+    exchanges.push({question,answer,interjection:lines[i+2]?.interjection?lines[i+2]:null})
+  }
+  return exchanges.findLast(x=>x.answer.voteChange)
+    || exchanges.findLast(x=>x.answer.progress)
+    || exchanges.findLast(x=>x.answer.influence)
+    || exchanges.find(x=>x.question.doc!=null)
+    || exchanges.at(-1)
+}
+
+export function inferDebriefTopic(exchange, progressMatchers={}, docTopics=[]) {
+  if(!exchange)return null
+  const {question,answer}=exchange
+  if(answer.progress && Object.hasOwn(progressMatchers,answer.progress))return answer.progress
+  const combined=(question.text||'')+' '+(answer.text||'')
+  let best=null, bestScore=0
+  for(const [topic,pattern] of Object.entries(progressMatchers)){
+    const flags=pattern.flags.includes('g')?pattern.flags:pattern.flags+'g'
+    const hits=(combined.match(new RegExp(pattern.source,flags))||[]).length
+    if(hits>bestScore){bestScore=hits;best=topic}
+  }
+  return best || docTopics[question.doc] || null
+}

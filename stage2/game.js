@@ -1,8 +1,8 @@
 import {roomCorrection,practiceInquiry,admitsRevision,persuasionMove,asksForStandard,appealsToRoom,roomReply,reflectionByInfluence,detectsEmpathyLabel,asksMechanism,faceSavingFrame} from './persuasion.mjs'
 import {practiceCivility,practiceBanterAside,practiceConnection,relationshipWith,connectionChange} from './small-talk.mjs'
-import {discussionQuestions,persuasionCues,standards,consensusQuestion,docs,jurors,practiceTurn,practiceInterjection,claimNotes,coalitionReaction} from './case.mjs'
+import {discussionQuestions,persuasionCues,standards,consensusQuestion,docs,jurors,practiceTurn,practiceInterjection,claimNotes,coalitionReaction,progressMatchers} from './case.mjs'
 import {ballotReply} from './ballot.mjs'
-import {invitedExchange,practiceExchange,turnContext,practiceRecall} from './conversation-memory.mjs'
+import {invitedExchange,practiceExchange,turnContext,practiceRecall,pickDebriefExchange,inferDebriefTopic} from './conversation-memory.mjs'
 import {floorplans} from './floorplan.mjs'
 import {createSound} from './sound.mjs'
 const sound=createSound('stage2')
@@ -236,15 +236,7 @@ if(!pair && !personal){
 const connection=connectionChange(history,j.name,signal)
 if(!mood)mood=signal==='friction'||(bond.strain&&signal!=='repair')?'angry':(signal==='warmth'||signal==='spark'||(personal&&!manners)?'happy':'talking')
 if(!Object.hasOwn(claimNotes,progress)||history.some(line=>line.name===j.name&&line.progress===progress))progress=null;const flipped=previousVote!==positions[who];if(flipped)sound.voteFlip();else sound.reply(mood);history.push({name:j.name,text:reply,handoff:Boolean(pair),requestedDoc,influence,connection,mood,personal,progress,voteAtTurn:positions[who],voteChange:flipped?previousVote+' → '+positions[who]:null});if(interjection)history.push(interjection);cited=[];discuss()}catch(error){history.pop();log();$('#mode').textContent=(error.message||'Connection failed')+'. Your draft is ready to retry.'}finally{busy=false;$('#player-position').disabled=false;$('#msg').readOnly=false;if(document.activeElement===document.body)$('#msg').focus({preventScroll:true});$('#send').disabled=$('#vote').disabled=$('#person').disabled=false}}
-function debriefExchange(lines) {
-  const exchanges=[]
-  for(let i=0;i<lines.length-1;i++){
-    const question=lines[i], answer=lines[i+1]
-    if(question.name!=='You'||answer.name!==question.to||answer.personal)continue
-    exchanges.push({question,answer,interjection:lines[i+2]?.interjection?lines[i+2]:null})
-  }
-  return exchanges.findLast(x=>x.answer.influence)||exchanges.find(x=>x.answer.progress)||exchanges.find(x=>x.question.doc!=null)||exchanges.at(-1)
-}
+function debriefExchange(lines) { return pickDebriefExchange(lines) }
 
 function finish(v){
   stage=4
@@ -268,8 +260,8 @@ function finish(v){
   if(exchange){
     const {question,answer,interjection}=exchange
     const exhibit=docs[question.doc]
-    const topic=answer.progress||['warning','motive','viewpoint','warning','viewpoint','motive'][question.doc]
-    prompt=reflectionByInfluence[answer.influence]||questions[topic]||prompt
+    const topic=inferDebriefTopic(exchange,progressMatchers,['warning','motive','viewpoint','warning','viewpoint','motive'])
+    prompt=(answer.voteChange&&questions[topic])||questions[topic]||reflectionByInfluence[answer.influence]||prompt
     const record=exhibit?'<details><summary>Revisit exhibit '+esc(exhibit[0])+' · '+esc(exhibit[1])+'</summary><p>'+esc(exhibit[3])+'</p></details>':''
     play.insertAdjacentHTML('beforeend','<h3>A moment from your deliberation</h3><section class="debrief-lines">'+
       [question,answer,...(interjection?[interjection]:[])].map(dialogueLine).join('')+'</section>'+record)

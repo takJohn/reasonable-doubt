@@ -73,7 +73,13 @@ export const reasoning={
   Martin:'Test the combination of apparent motive and the warning against independent testimony. Do not count the recording as a second eyewitness.'
 }
 export const caseDirection='Robin Shaw is a woman and uses she/her pronouns. The fictional charge requires Robin to have known the alarm was false at the time. An honest mistake does not satisfy it. Weigh motive, what was visible and the scope of the warning. No fire was found. The source of the wisp and Robin’s belief are unresolved. There is no hidden solution.'
+export const attribution='Factual attribution (quote who said, saw, or did what accurately even when your interpretation is biased): Exhibit A — Jo Finch (stage manager) stood beside Robin at the prompt corner, saw white haze on stage, said “Only haze”, and could NOT see the passage behind the folded curtain. Exhibit B — Robin Shaw sent the 17:12 group message (“They want a quiet last night. I’ll give them an ending they remember.”) and Sal replied “The paper birds?”; nobody mentioned an alarm. Exhibit C — Alf Ward (dresser) was in the passage when the bell rang, saw a grey wisp above the costume rail carried by a draught, and could NOT see Robin. Exhibit D — the headset recording was clipped to Jo (audio ONLY, NO video/picture): 20:46:10 effects operator “Haze running”, 20:46:17 Jo “Only haze”, 20:46:21 alarm bell; Robin agrees she heard Jo. Exhibit E — post-evacuation inspection found no fire/heat damage; a later rehearsal showed haze could reach the passage when the curtain was folded back, without establishing its closing-night position. Exhibit F — Robin testified she saw something darker behind the curtain and meant the paper birds for the curtain call; an envelope of folded birds marked “curtain call” was recovered from Robin’s bag.'
 export const claimNotes={viewpoint:'reconsiders what the passage sighting can establish',motive:'revises the weight of the protest message',warning:'reconsiders what Jo’s warning establishes'}
+export const progressMatchers={
+  viewpoint:/\b(alf|passage|wisp|curtain|sight.?line|visible|behind|rail|draught|smoke|see|view|costume)\b/i,
+  motive:/\b(bird|paper|message|ending|protest|envelope|curtain call|sal|17:12|motive|plan|remember)\b/i,
+  warning:/\b(jo\b|only haze|warn|four second|headset|prompt corner|blocked|assurance|stage)\b/i
+}
 export const canInterject=h=>h.filter(x=>x.to).length>=2&&!h.slice(-3).some(x=>x.interjection)
 const questions=[
   'Jo saw Robin look right at them. How far did Jo’s own view extend?',

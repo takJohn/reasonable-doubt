@@ -165,6 +165,14 @@ export const claimNotes = {
 export const standards=[{'topic': 'identification', 'text': 'I’d reconsider if Leah recognised something that several people there could have been wearing.'}, {'topic': 'access', 'text': 'I’d want to know whether the badge puts Sam at the drawer or only on the way there.'}, {'topic': 'identification', 'text': 'I’d take identification more seriously if Leah described something that singled Sam out among the staff.'}, {'topic': 'timing', 'text': 'Narrow the loss down to the visit and I’d give that timing a lot more weight.'}]
 export const consensusQuestion='If three people all believed Leah about the jacket, how many people actually saw it?'
 
+export const attribution='Factual attribution (quote who said, saw, or did what accurately even when your interpretation is biased): Exhibit 01 — Leah Moss saw someone from behind in a green work jacket leave the cash office (never saw their face). Exhibit 02 — Badge 014 (Sam Bell) unlocked the cash-office corridor at 20:46:12; there is NO camera at this door and no drawer log. Exhibit 03 — six identical green work jackets were issued to staff this season; Sam signed for one. Exhibit 04 — Sam Bell testified he went down the corridor to fetch his phone from the shelf, found the cash-office door already open, and left. Exhibit 05 — the duty manager counted £600 at 20:30 and found the drawer empty at 21:00. Exhibit 06 — Leah estimated the ~20:50 sighting time afterwards. There is no video or CCTV footage.'
+
+export const progressMatchers={
+  identification:/\b(leah|jacket|back|face|six|recognis|identif|wearer|behind|uniform)\b/i,
+  access:/\b(drawer|corridor|badge|entry|cash office|phone|shelf|touch|took|access|door|reader)\b/i,
+  timing:/\b(20:30|20:46|20:50|21:00|count|window|estimat|clock|minute|time|timing|four|half.?hour|interval|theft|visit)\b/i
+}
+
 export const discussionQuestions=[
   [
     0,
