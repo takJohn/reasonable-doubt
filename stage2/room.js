@@ -169,17 +169,12 @@ function portraitMaterial(fgTex,bgTex,talkTex,happyTex,angryTex){
         // Soft ambient drop shadow cast by jurors onto the chairs & window behind them (shifts with viewpoint)
         float shA=texture2D(map,fgUv+vec2(-parallax.x*.004,.006+parallax.y*.002)).a*aboveTable;
         bg*=1.-shA*.26*(1.-fg.a*.85);
-        // Last Lantern cel edge rim light (cool rainy skylight backlighting from the window)
-        vec2 rimOff=vec2(0.,px.y*2.4);
-        float rimOpen=1.-texture2D(map,fgUv+rimOff).a;
-        vec3 fgCol=fg.rgb+vec3(.74,.87,1.)*(fg.a*rimOpen*aboveTable*.28);
-        // Subtle zoom-invariant dark-plum cel re-inking on outer silhouette
-        vec2 inkStep=px*1.35;
-        float innerA=min(min(texture2D(map,fgUv+vec2(inkStep.x,0.)).a,texture2D(map,fgUv-vec2(inkStep.x,0.)).a),
-                         min(texture2D(map,fgUv+vec2(0.,inkStep.y)).a,texture2D(map,fgUv-vec2(0.,inkStep.y)).a));
-        float inkEdge=clamp(fg.a-innerA,0.,1.)*aboveTable;
-        fgCol=mix(fgCol,vec3(.11,.08,.14),inkEdge*.36);
-        return mix(bg,fgCol,fg.a);
+        // Grazing window light on the inside of upper, window-facing contours.
+        vec2 towardWindow=vec2(-1.5/1536.,2.0/1024.);
+        float exposed=clamp(fg.a-texture2D(map,fgUv+towardWindow).a,0.,1.);
+        float softEdge=clamp(fg.a-texture2D(map,fgUv+towardWindow*1.75).a,0.,1.);
+        float rim=(.75*exposed+.25*softEdge)*smoothstep(.21,.52,fgBase.y)*smoothstep(.45,.92,fg.a);
+        return mix(bg,fg.rgb+vec3(.62,.79,1.)*(.064*rim),fg.a);
       }
       vec3 lastLanternPass(vec3 c,vec2 uv){
         float lum=dot(c,vec3(.3,.55,.15));

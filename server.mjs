@@ -3,11 +3,10 @@ import {recall} from './conversation-memory.mjs'
 import {canInterruptBanter,socialTurn} from './small-talk.mjs'
 import http from 'node:http'
 import {readFile} from 'node:fs/promises'
-const defaultStage=process.env.RD_CASE==='3'?3:process.env.RD_CASE==='2'?2:1
+const defaultStage=process.env.RD_CASE==='2'?2:1
 const case1=await import('./case.mjs')
 const case2=await import('./stage2/case.mjs')
-const case3=await import('./stage3/case.mjs')
-const cases={1:case1,2:case2,3:case3}
+const cases={1:case1,2:case2}
 const model=process.env.LLM_MODEL, base=process.env.LLM_BASE_URL||'http://127.0.0.1:11434/v1'
 const stage1Reasoning={
  Ruth:'Give familiar-person recognition its due, then ask what Leah could actually see. If identification weakens, consider what seeing Sam leave would establish about the cash.',
@@ -20,14 +19,13 @@ const server=http.createServer(async(req,res)=>{
  try{
  const rawPath=new URL(req.url,'http://localhost').pathname.slice(1)
  if(rawPath==='stage2'){res.writeHead(302,{Location:'/stage2/'}).end();return}
- if(rawPath==='stage3'){res.writeHead(302,{Location:'/stage3/'}).end();return}
- const stageNum=rawPath.startsWith('stage3/')?3:rawPath.startsWith('stage2/')?2:defaultStage
- const caseFolder=stageNum===3?'stage3/':stageNum===2?'stage2/':''
- const path=(rawPath.startsWith('stage3/')||rawPath.startsWith('stage2/')?rawPath.slice(7):rawPath)||'index.html'
+ const stageNum=rawPath.startsWith('stage2/')?2:defaultStage
+ const caseFolder=stageNum===2?'stage2/':''
+ const path=(rawPath.startsWith('stage2/')?rawPath.slice(7):rawPath)||'index.html'
  const caseData=cases[stageNum]
  const {docs,jurors,backgrounds,canInterject,practiceInterjection,claimNotes}=caseData
  const reasoning=caseData.reasoning??stage1Reasoning
- if(path==='stage-memory' && req.method==='POST' && stageNum<=2){
+ if(path==='stage-memory' && req.method==='POST' && stageNum===1){
    if(req.headers.origin && req.headers.origin!=='http://'+req.headers.host){res.writeHead(403).end();return}
    if(!req.headers['content-type']?.startsWith('application/json')){res.writeHead(415).end();return}
    req.setEncoding('utf8')

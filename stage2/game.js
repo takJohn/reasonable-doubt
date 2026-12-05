@@ -281,23 +281,7 @@ function finish(v){
   if(reservation.trim())prompt='What in the record gave that concern weight, and how did you weigh it in your final vote?'
   play.insertAdjacentHTML('beforeend','<h3>Your reflection</h3><label class="reflection-prompt" for="reflection">'+prompt+'</label>'+
     '<textarea id="reflection" rows="2" maxlength="1200" placeholder="Optional · Write your thoughts here"></textarea>')
-  const sitting2=crypto.randomUUID()
-  let pendingSave2=Promise.resolve()
-  if(history.some(line=>line.to)){
-    const saveNote=document.createElement('p');saveNote.setAttribute('role','status');saveNote.textContent='Saving conversations…';play.append(saveNote)
-    pendingSave2=fetch('stage-memory',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({sitting:sitting2,history})})
-      .then(r=>{if(!r.ok)throw Error();saveNote.textContent='Your conversations are saved for returning jurors.'})
-      .catch(()=>{saveNote.textContent='Your conversations could not be saved for the next case.'})
-  }
   const actions=document.createElement('div');actions.className='row';play.append(actions)
-  if(location.protocol!=='file:'){
-    const nextBtn=button('Move on to Stage 3 · The Second Key',async()=>{
-      nextBtn.disabled=true
-      await pendingSave2
-      location.href='/stage3/'
-    },actions,'chair')
-    nextBtn.className='take-seat'
-  }
   button('Reopen the case',()=>location.reload(),actions,'replay')
 }
 fetch('/status').then(r=>r.json()).then(s=>{model=s.model;modelName=s.modelName||"deliberation";if(stage===2)$("#mode").textContent=model?'Live AI · '+modelName:'Authored practice mode'}).catch(()=>{});briefing()

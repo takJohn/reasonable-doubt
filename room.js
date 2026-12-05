@@ -210,21 +210,12 @@ function portraitMaterial(fgTex,bgTex,talkTex,happyTex,angryTex){
         vec4 fg=texture2D(map,fgUv);
         fg.rgb=blendTalking(fgUv,fg.rgb);
         fg=paintLids(fgUv,fg);
-        float aboveTable=smoothstep(.24,.27,fgBase.y);
-        // Soft ambient drop shadow cast by jurors onto the room behind them (shifts with viewpoint)
-        float shA=texture2D(map,fgUv+vec2(-.004-parallax.x*.004,.006+parallax.y*.002)).a*aboveTable;
-        bg*=1.-shA*.24*(1.-fg.a*.85);
-        // Last Lantern cel edge rim light (warm afternoon sunlight from windows behind)
-        vec2 rimOff=vec2(-px.x*1.2,px.y*2.4);
-        float rimOpen=1.-texture2D(map,fgUv+rimOff).a;
-        vec3 fgCol=fg.rgb+vec3(1.,.86,.58)*(fg.a*rimOpen*aboveTable*.26);
-        // Subtle zoom-invariant dark-plum cel re-inking on outer silhouette
-        vec2 inkStep=px*1.35;
-        float innerA=min(min(texture2D(map,fgUv+vec2(inkStep.x,0.)).a,texture2D(map,fgUv-vec2(inkStep.x,0.)).a),
-                         min(texture2D(map,fgUv+vec2(0.,inkStep.y)).a,texture2D(map,fgUv-vec2(0.,inkStep.y)).a));
-        float inkEdge=clamp(fg.a-innerA,0.,1.)*aboveTable;
-        fgCol=mix(fgCol,vec3(.14,.09,.12),inkEdge*.35);
-        return mix(bg,fgCol,fg.a);
+        // Grazing window light on the inside of upper, window-facing contours.
+        vec2 towardWindow=vec2(-1.5/1536.,2.0/1024.);
+        float exposed=clamp(fg.a-texture2D(map,fgUv+towardWindow).a,0.,1.);
+        float softEdge=clamp(fg.a-texture2D(map,fgUv+towardWindow*1.75).a,0.,1.);
+        float rim=(.75*exposed+.25*softEdge)*smoothstep(.21,.52,fgBase.y)*smoothstep(.45,.92,fg.a);
+        return mix(bg,fg.rgb+vec3(1.,.77,.47)*(.064*rim),fg.a);
       }
       vec3 lastLanternPass(vec3 c,vec2 uv){
         float lum=dot(c,vec3(.3,.55,.15));
@@ -243,13 +234,6 @@ function portraitMaterial(fgTex,bgTex,talkTex,happyTex,angryTex){
           c*=1.-focusLight.y*.09*(1.-focus);
           c+=(c*.38+lum*.28)*vec3(1.,.82,.55)*(focus*.16*focusLight.y);
         }
-        // Subtle warm halation from bright window/lamp highlights
-        vec2 px=1.8/max(viewSize,vec2(1.));
-        vec2 hUv=hasLayers>.5?(uv-.5)/1.045+.5+parallax*vec2(-.012,.007):uv;
-        vec3 h=(texture2D(bgMap,hUv+px).rgb+texture2D(bgMap,hUv-px).rgb
-               +texture2D(bgMap,hUv+vec2(px.x,-px.y)).rgb+texture2D(bgMap,hUv+vec2(-px.x,px.y)).rgb)*.25;
-        float hl=dot(h,vec3(.3,.55,.15));
-        c+=h*smoothstep(.68,1.,hl)*vec3(1.,.64,.38)*.15;
         // 35mm print shoulder & slightly lifted cool-neutral blacks
         c=c*1.04/(1.+.04*c);
         c=c*.985+vec3(.015,.014,.016);

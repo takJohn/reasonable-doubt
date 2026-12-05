@@ -92,48 +92,5 @@ export const floorplans = {
       <!-- Robin's sightline into passage -->
       <path d="M391 264 L504 96" stroke="#2f5a4a" stroke-width="2" stroke-dasharray="6 4"/>
     </svg>`
-  },
-  stage3: {
-    ref: 'DIAGRAM · ALDER & SONS',
-    title: 'Auction gallery & morning timeline',
-    source: 'Agreed site sketch & route map · not to scale',
-    caption: 'Clara remained at front reception (19:00–20:15). Daniel entered the gallery at 19:22 carrying a satchel and left at 19:39. The next morning, a grey-coated figure visited Harriet’s pawnbroker at 08:40; Daniel’s phone hit a Greenwich mast at 08:55 (a 25+ minute route).',
-    svg: `<svg class="floorplan-svg" viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Floorplan of Alder and Sons Auction Gallery and Greenwich timeline">
-      <rect width="640" height="360" fill="#f7f1e7"/>
-      <!-- Auction Gallery -->
-      <rect x="36" y="34" width="340" height="196" fill="#efe6d8" stroke="#3b262d" stroke-width="2.4"/>
-      <text x="206" y="58" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" letter-spacing="1.8" fill="#6b525a">MAIN GALLERY</text>
-      <!-- Silver cabinet (Exhibit I) -->
-      <rect x="74" y="84" width="110" height="40" fill="#dfc9a6" stroke="#3b262d" stroke-width="1.8"/>
-      <text x="129" y="108" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-weight="600" fill="#3b262d">Silver cabinet</text>
-      <text x="129" y="140" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-style="italic" fill="#7d2c28">Unforced · brass filings</text>
-      <!-- Lot 14 table -->
-      <rect x="242" y="90" width="96" height="34" fill="#e5d7c1" stroke="#3b262d" stroke-width="1.5"/>
-      <text x="290" y="111" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#3b262d">Lot 14 (photos)</text>
-      <!-- Daniel's path -->
-      <circle cx="290" cy="176" r="8" fill="#5e3a48" stroke="#2c1920" stroke-width="1.6"/>
-      <text x="290" y="200" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-weight="600" fill="#2c1920">Daniel (19:22–19:39)</text>
-      <path d="M290 168 L290 128" stroke="#5e3a48" stroke-width="1.6" stroke-dasharray="5 4"/>
-      <path d="M188 104 L282 172" stroke="#8a6b54" stroke-width="1.3" stroke-dasharray="3 4"/>
-      <!-- Reception desk on right -->
-      <rect x="376" y="110" width="228" height="120" fill="#ebe2d5" stroke="#3b262d" stroke-width="2.4"/>
-      <text x="490" y="134" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" letter-spacing="1.6" fill="#6b525a">FRONT RECEPTION</text>
-      <circle cx="490" cy="172" r="9" fill="#2f5a4a" stroke="#1b332a" stroke-width="1.8"/>
-      <text x="490" y="198" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-weight="600" fill="#1b332a">Clara Vance</text>
-      <text x="490" y="213" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-style="italic" fill="#594a4f">at desk 19:00–20:15</text>
-      <!-- Missing key note -->
-      <rect x="392" y="34" width="212" height="58" fill="#f3e4d7" stroke="#8a4b3c" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <text x="498" y="57" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-weight="600" fill="#7d2c28">Missing spare key</text>
-      <text x="498" y="75" text-anchor="middle" font-family="Georgia,serif" font-size="11" fill="#59433d">Lost 6 months ago · lock unchanged</text>
-      <!-- Morning timeline strip at bottom -->
-      <rect x="36" y="252" width="568" height="76" fill="#f0e7da" stroke="#3b262d" stroke-width="1.8"/>
-      <text x="320" y="272" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10.5" letter-spacing="1.4" fill="#6b525a">NEXT MORNING · 15-MINUTE GAP ON A 25+ MINUTE ROUTE</text>
-      <circle cx="132" cy="296" r="7" fill="#8b5a2b" stroke="#3b262d" stroke-width="1.5"/>
-      <text x="132" y="317" text-anchor="middle" font-family="Georgia,serif" font-size="11.5" font-weight="600" fill="#3b262d">08:40 Pawnbroker</text>
-      <path d="M144 296 H492" stroke="#7d2c28" stroke-width="2" stroke-dasharray="6 4"/>
-      <text x="318" y="291" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-style="italic" fill="#7d2c28" stroke="#f0e7da" stroke-width="4" paint-order="stroke">15 min gap (route ≥ 25 min)</text>
-      <circle cx="504" cy="296" r="7" fill="#35584a" stroke="#3b262d" stroke-width="1.5"/>
-      <text x="504" y="317" text-anchor="middle" font-family="Georgia,serif" font-size="11.5" font-weight="600" fill="#3b262d">08:55 Greenwich mast</text>
-    </svg>`
   }
 }

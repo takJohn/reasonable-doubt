@@ -73,11 +73,6 @@ export function createSound(stage = 'stage1') {
         o.connect(g).connect(master)
         o.start(t); o.stop(t + 0.06)
       }, 650)
-    } else if (stage === 'stage3') {
-      // Quiet late-evening room tone with gentle distant city hum
-      filter.type = 'lowpass'
-      filter.frequency.value = 260
-      ambientGain.gain.exponentialRampToValueAtTime(0.06, ctx.currentTime + 1.6)
     } else {
       // Warm hushed wood-panelled room tone + very quiet distant wall clock tick
       filter.type = 'lowpass'
