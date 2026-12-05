@@ -4,6 +4,8 @@ import {discussionQuestions,persuasionCues,standards,consensusQuestion,docs,juro
 import {ballotReply} from './ballot.mjs'
 import {invitedExchange,practiceExchange,turnContext,practiceRecall} from './conversation-memory.mjs'
 import {floorplans} from './floorplan.mjs'
+import {createSound} from './sound.mjs'
+const sound=createSound('stage2')
 const $=s=>document.querySelector(s),play=$('#play'),dialog=$('#exhibit'),votes=['Guilty','Not guilty','Undecided']
 let stage=0,who=0,cited=[],opened=0,initial='',currentVote='',model=false,modelName='',busy=false,history=[],positions=jurors.map(j=>j.stance)
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -21,7 +23,7 @@ function icon(name){
 }
 function button(t,fn,el=play,iconName){const b=document.createElement('button');b.textContent=t;if(iconName)b.insertAdjacentHTML('afterbegin',icon(iconName));b.onclick=fn;el.append(b);return b}
 const folder=$('#folder')
-$('#folder-open').onclick=()=>folder.showModal()
+$('#folder-open').onclick=()=>{sound.paper();folder.showModal()}
 function renderCitations(){
   const box=$('#citation')
   if(!box)return
@@ -30,6 +32,7 @@ function renderCitations(){
   for(const btn of box.querySelectorAll('button[data-drop]'))btn.onclick=()=>{cited.splice(Number(btn.dataset.drop),1);renderCitations()}
 }
 function openExhibit(i){
+  sound.paper()
   const [n,t]=docs[i];opened=i
   dialog.querySelector('.floorplan-svg')?.remove()
   $('#ref').textContent='EXHIBIT '+n;$('#title').textContent=t;$('#source').textContent=docs[i][2];$('#excerpt').textContent=docs[i][3]
@@ -40,6 +43,7 @@ function openExhibit(i){
   dialog.showModal()
 }
 function openFloorplan(){
+  sound.paper()
   const fp=floorplans.stage2
   dialog.querySelector('.floorplan-svg')?.remove()
   $('#ref').textContent=fp.ref;$('#title').textContent=fp.title;$('#source').textContent=fp.source;$('#excerpt').textContent=fp.caption
@@ -51,6 +55,7 @@ docs.forEach(([n,t],i)=>{let b=button('',()=>openExhibit(i),$('#files'));b.inner
 {let b=button('',openFloorplan,$('#files'));b.innerHTML='<span>MAP</span>'+floorplans.stage2.title+'<b>↗</b>'}
 $('#cite').insertAdjacentHTML('afterbegin',icon('clip'))
 $('#cite').onclick=()=>{
+  sound.clip()
   if(!cited.includes(opened)){
     if(cited.length<2)cited.push(opened)
     else cited[1]=opened
@@ -65,6 +70,7 @@ const scratchpad=notesDialog.querySelector('#case-scratchpad')
 try{scratchpad.value=sessionStorage.getItem('rd_notes_2')||''}catch{}
 scratchpad.oninput=()=>{try{sessionStorage.setItem('rd_notes_2',scratchpad.value)}catch{}}
 function openNotes(){
+  sound.paper()
   const wrap=notesDialog.querySelector('#concessions-wrap')
   const items=history.filter(l=>l.progress||l.voteChange)
   wrap.innerHTML=items.length
@@ -114,7 +120,7 @@ function makeJurorButtons() {
     choice.setAttribute('aria-pressed',String(index===who))
   })
 }
-function discuss(){stage=2;play.innerHTML=heading('03 / DELIBERATION','Around the table')+'<fieldset id="person"><legend>Jury positions</legend></fieldset><section class="exchange" aria-live="polite"></section><div id="citation" class="note"></div><div class="composer"><textarea id="msg" maxlength="900" rows="2" aria-label="Your argument" placeholder="What do you want to say?"></textarea><div class="row"><button id="send" title="Enter to speak · Shift+Enter for a new line">'+icon('talk')+'Speak ↵</button><button id="vote">'+icon('ballot')+'Call final vote</button></div></div><footer class="dialogue-footer"><p class="note" id="mode" role="status"></p><label>Your position <select id="player-position"></select></label><details class="transcript"><summary>'+icon('transcript')+'Read transcript</summary><div class="past"></div></details></footer>';const tools=document.createElement('div');tools.className='panel-tools';play.querySelector('.panel-heading').append(tools);button('Evidence',()=>folder.showModal(),tools,'clip').className='evidence-quick';button('Notes',openNotes,tools,'transcript').className='tool-btn';makeJurorButtons();$('#send').onclick=turn;
+function discuss(){stage=2;play.innerHTML=heading('03 / DELIBERATION','Around the table')+'<fieldset id="person"><legend>Jury positions</legend></fieldset><section class="exchange" aria-live="polite"></section><div id="citation" class="note"></div><div class="composer"><textarea id="msg" maxlength="900" rows="2" aria-label="Your argument" placeholder="What do you want to say?"></textarea><div class="row"><button id="send" title="Enter to speak · Shift+Enter for a new line">'+icon('talk')+'Speak ↵</button><button id="vote">'+icon('ballot')+'Call final vote</button></div></div><footer class="dialogue-footer"><p class="note" id="mode" role="status"></p><label>Your position <select id="player-position"></select></label><details class="transcript"><summary>'+icon('transcript')+'Read transcript</summary><div class="past"></div></details></footer>';const tools=document.createElement('div');tools.className='panel-tools';play.querySelector('.panel-heading').append(tools);button('Evidence',()=>{sound.paper();folder.showModal()},tools,'clip').className='evidence-quick';button('Notes',openNotes,tools,'transcript').className='tool-btn';makeJurorButtons();$('#send').onclick=turn;
 const selector=$('#player-position')
 votes.forEach(v=>selector.add(new Option(v,v)))
 selector.value=currentVote
@@ -229,7 +235,7 @@ if(!pair && !personal){
 }
 const connection=connectionChange(history,j.name,signal)
 if(!mood)mood=signal==='friction'||(bond.strain&&signal!=='repair')?'angry':(signal==='warmth'||signal==='spark'||(personal&&!manners)?'happy':'talking')
-if(!Object.hasOwn(claimNotes,progress)||history.some(line=>line.name===j.name&&line.progress===progress))progress=null;history.push({name:j.name,text:reply,handoff:Boolean(pair),requestedDoc,influence,connection,mood,personal,progress,voteAtTurn:positions[who],voteChange:previousVote!==positions[who]?previousVote+' → '+positions[who]:null});if(interjection)history.push(interjection);cited=[];discuss()}catch(error){history.pop();log();$('#mode').textContent=(error.message||'Connection failed')+'. Your draft is ready to retry.'}finally{busy=false;$('#player-position').disabled=false;$('#msg').readOnly=false;if(document.activeElement===document.body)$('#msg').focus({preventScroll:true});$('#send').disabled=$('#vote').disabled=$('#person').disabled=false}}
+if(!Object.hasOwn(claimNotes,progress)||history.some(line=>line.name===j.name&&line.progress===progress))progress=null;const flipped=previousVote!==positions[who];if(flipped)sound.voteFlip();else sound.reply(mood);history.push({name:j.name,text:reply,handoff:Boolean(pair),requestedDoc,influence,connection,mood,personal,progress,voteAtTurn:positions[who],voteChange:flipped?previousVote+' → '+positions[who]:null});if(interjection)history.push(interjection);cited=[];discuss()}catch(error){history.pop();log();$('#mode').textContent=(error.message||'Connection failed')+'. Your draft is ready to retry.'}finally{busy=false;$('#player-position').disabled=false;$('#msg').readOnly=false;if(document.activeElement===document.body)$('#msg').focus({preventScroll:true});$('#send').disabled=$('#vote').disabled=$('#person').disabled=false}}
 function debriefExchange(lines) {
   const exchanges=[]
   for(let i=0;i<lines.length-1;i++){
@@ -244,6 +250,7 @@ function finish(v){
   stage=4
   const all=[v,...positions]
   const unanimous=v!=='Undecided'&&all.every(x=>x===v)
+  sound.verdict(unanimous)
   const exchange=debriefExchange(history)
   const questions={
     viewpoint:'Where would you put a second camera, and what could it settle about Robin’s view?',
@@ -274,6 +281,23 @@ function finish(v){
   if(reservation.trim())prompt='What in the record gave that concern weight, and how did you weigh it in your final vote?'
   play.insertAdjacentHTML('beforeend','<h3>Your reflection</h3><label class="reflection-prompt" for="reflection">'+prompt+'</label>'+
     '<textarea id="reflection" rows="2" maxlength="1200" placeholder="Optional · Write your thoughts here"></textarea>')
-  button('Reopen the case',()=>location.reload(),play,'replay')
+  const sitting2=crypto.randomUUID()
+  let pendingSave2=Promise.resolve()
+  if(history.some(line=>line.to)){
+    const saveNote=document.createElement('p');saveNote.setAttribute('role','status');saveNote.textContent='Saving conversations…';play.append(saveNote)
+    pendingSave2=fetch('stage-memory',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({sitting:sitting2,history})})
+      .then(r=>{if(!r.ok)throw Error();saveNote.textContent='Your conversations are saved for returning jurors.'})
+      .catch(()=>{saveNote.textContent='Your conversations could not be saved for the next case.'})
+  }
+  const actions=document.createElement('div');actions.className='row';play.append(actions)
+  if(location.protocol!=='file:'){
+    const nextBtn=button('Move on to Stage 3 · The Second Key',async()=>{
+      nextBtn.disabled=true
+      await pendingSave2
+      location.href='/stage3/'
+    },actions,'chair')
+    nextBtn.className='take-seat'
+  }
+  button('Reopen the case',()=>location.reload(),actions,'replay')
 }
 fetch('/status').then(r=>r.json()).then(s=>{model=s.model;modelName=s.modelName||"deliberation";if(stage===2)$("#mode").textContent=model?'Live AI · '+modelName:'Authored practice mode'}).catch(()=>{});briefing()

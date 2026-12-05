@@ -1,0 +1,286 @@
+import {roomCorrection,practiceInquiry,admitsRevision,persuasionMove,asksForStandard,appealsToRoom,roomReply,reflectionByInfluence,detectsEmpathyLabel,asksMechanism,faceSavingFrame} from './persuasion.mjs'
+import {practiceCivility,practiceBanterAside,practiceConnection,relationshipWith,connectionChange} from './small-talk.mjs'
+import {discussionQuestions,persuasionCues,standards,consensusQuestion,docs,jurors,practiceTurn,practiceInterjection,claimNotes,coalitionReaction} from './case.mjs'
+import {ballotReply} from './ballot.mjs'
+import {invitedExchange,practiceExchange,turnContext,practiceRecall} from './conversation-memory.mjs'
+import {floorplans} from './floorplan.mjs'
+import {createSound} from './sound.mjs'
+const sound=createSound('stage3')
+const $=s=>document.querySelector(s),play=$('#play'),dialog=$('#exhibit'),votes=['Guilty','Not guilty','Undecided']
+let stage=0,who=0,cited=[],opened=0,initial='',currentVote='',model=false,modelName='',busy=false,history=[],positions=jurors.map(j=>j.stance)
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+function heading(k,t){return '<div class="panel-heading"><div><label>'+k+'</label><h2>'+t+'</h2></div></div>'}
+const iconPaths={
+  chair:'M6 13V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v6H6m0 3h12a1 1 0 0 1 1 1v2H5v-2a1 1 0 0 1 1-1Zm1 3-1 5m11-5 1 5',
+  talk:'M4 4h16v12H10l-5 4v-4H3V5a1 1 0 0 1 1-1Zm3 5h9m-9 3h6',
+  ballot:'m9 6 4-4 5 5-4 4Zm-4 5-2 4v6h18v-6l-2-4M3 15h18m-12-3h6',
+  transcript:'M5 3h10l4 4v14H5Zm10 0v5h4M8 11h8m-8 4h8',
+  clip:'m8 14 7-7a2 2 0 0 1 3 3l-8 8a4 4 0 0 1-6-6l9-9',
+  replay:'M4 10a8 8 0 1 1 1 8M4 4v6h6'
+}
+function icon(name){
+  return '<svg class="action-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="'+iconPaths[name]+'"/></svg>'
+}
+function button(t,fn,el=play,iconName){const b=document.createElement('button');b.textContent=t;if(iconName)b.insertAdjacentHTML('afterbegin',icon(iconName));b.onclick=fn;el.append(b);return b}
+const folder=$('#folder')
+$('#folder-open').onclick=()=>{sound.paper();folder.showModal()}
+function renderCitations(){
+  const box=$('#citation')
+  if(!box)return
+  if(!cited.length){box.innerHTML='';return}
+  box.innerHTML='<div class="cite-chips"><span>Attached:</span>'+cited.map((idx,pos)=>'<span class="cite-chip">'+esc(docs[idx][0]+' · '+docs[idx][1])+'<button type="button" data-drop="'+pos+'" aria-label="Remove exhibit '+esc(docs[idx][0])+'">×</button></span>').join('<span>+</span>')+'</div>'
+  for(const btn of box.querySelectorAll('button[data-drop]'))btn.onclick=()=>{cited.splice(Number(btn.dataset.drop),1);renderCitations()}
+}
+function openExhibit(i){
+  sound.paper()
+  const [n,t]=docs[i];opened=i
+  dialog.querySelector('.floorplan-svg')?.remove()
+  $('#ref').textContent='EXHIBIT '+n;$('#title').textContent=t;$('#source').textContent=docs[i][2];$('#excerpt').textContent=docs[i][3]
+  const cBtn=$('#cite')
+  cBtn.hidden=stage!==2||busy
+  cBtn.disabled=cited.includes(i)
+  cBtn.lastChild.textContent=cited.includes(i)?'Already attached':cited.length===1?'Pair with Exhibit '+docs[cited[0]][0]:cited.length>=2?'Replace 2nd exhibit':'Cite in discussion'
+  dialog.showModal()
+}
+function openFloorplan(){
+  sound.paper()
+  const fp=floorplans.stage3
+  dialog.querySelector('.floorplan-svg')?.remove()
+  $('#ref').textContent=fp.ref;$('#title').textContent=fp.title;$('#source').textContent=fp.source;$('#excerpt').textContent=fp.caption
+  $('#source').insertAdjacentHTML('afterend',fp.svg)
+  $('#cite').hidden=true
+  dialog.showModal()
+}
+docs.forEach(([n,t],i)=>{let b=button('',()=>openExhibit(i),$('#files'));b.innerHTML='<span>'+n+'</span>'+t+'<b>↗</b>'})
+{let b=button('',openFloorplan,$('#files'));b.innerHTML='<span>MAP</span>'+floorplans.stage3.title+'<b>↗</b>'}
+$('#cite').insertAdjacentHTML('afterbegin',icon('clip'))
+$('#cite').onclick=()=>{
+  sound.clip()
+  if(!cited.includes(opened)){
+    if(cited.length<2)cited.push(opened)
+    else cited[1]=opened
+  }
+  dialog.close();if(folder.open)folder.close();renderCitations();$('#msg')?.focus()
+}
+const notesDialog=document.createElement('dialog')
+notesDialog.id='notes-dialog'
+notesDialog.innerHTML='<form method="dialog"><button aria-label="Close notes">Close ×</button></form><label>CASE NOTEBOOK</label><h2>Concessions & notes</h2><div id="concessions-wrap"></div><label for="case-scratchpad">Your private notes</label><textarea id="case-scratchpad" rows="4" maxlength="2000" placeholder="Track the lock, the Greenwich timeline, or the tension between Arthur and Mae…"></textarea>'
+document.body.append(notesDialog)
+const scratchpad=notesDialog.querySelector('#case-scratchpad')
+try{scratchpad.value=sessionStorage.getItem('rd_notes_3')||''}catch{}
+scratchpad.oninput=()=>{try{sessionStorage.setItem('rd_notes_3',scratchpad.value)}catch{}}
+function openNotes(){
+  sound.paper()
+  const wrap=notesDialog.querySelector('#concessions-wrap')
+  const items=history.filter(l=>l.progress||l.voteChange)
+  wrap.innerHTML=items.length
+    ? '<ul class="notes-list">'+items.map((l,i)=>'<li><span><b>'+esc(l.name)+'</b>: '+esc(l.progress?claimNotes[l.progress]:l.voteChange)+'</span><button type="button" data-use="'+i+'">Cite in reply</button></li>').join('')+'</ul>'
+    : '<p class="note">No concessions won yet. Challenge specific assumptions to record them here.</p>'
+  for(const btn of wrap.querySelectorAll('button[data-use]'))btn.onclick=()=>{
+    const l=items[Number(btn.dataset.use)]
+    const snippet=l.progress?'Earlier '+l.name+' '+claimNotes[l.progress]+'. ':'Earlier '+l.name+' changed their vote ('+l.voteChange+'). '
+    const box=$('#msg')
+    if(box){box.value=(box.value?box.value.trim()+' ':'')+snippet;notesDialog.close();box.focus()}
+  }
+  notesDialog.showModal()
+}
+const lastCase=new Map()
+async function oldConversations(name){
+  if(!lastCase.has(name)){
+    const response=await fetch('stage-memory?juror='+encodeURIComponent(name))
+    if(!response.ok)return []
+    lastCase.set(name,await response.json())
+  }
+  return lastCase.get(name)
+}
+function briefing(){stage=0;play.innerHTML=heading('01 / CASE BRIEFING','The Second Key')+'<p>An antique £4,500 silver pocket watch vanished from a locked cabinet at Alder &amp; Sons Auction House. Evening cataloguer Daniel Okafor entered the gallery alone with a satchel while head valuer Clara Vance stayed at reception—and never mentioned seeing the cabinet ajar.</p><p>Yet a spare key went missing six months ago, and Daniel’s phone hit a Greenwich mast fifteen minutes after a pawnbroker saw a grey-coated figure three streets away. Across the table, Mae and Arthur are already at odds. Weigh both sides before taking your seat.</p>';button('Take your seat',()=>ballot(false),play,'chair').className='take-seat'}
+let reservation=''
+function ballot(final){stage=final?3:1;play.innerHTML=heading(final?'04 / FINAL VOTE':'02 / INITIAL VOTE',final?'Where do you stand?':'Your first impression')+'<p>'+ (final?'The jury needs a unanimous verdict. An unresolved vote leaves the jury hung.':'Your opening vote is shared with the other jurors. You can reconsider during deliberation.')+'</p><div class="'+(final?'final-ballot vote-choices':'row vote-choices')+'"></div>';if(final){
+  const choices=play.lastElementChild
+  const label=document.createElement('label')
+  label.htmlFor='reservation'
+  label.textContent='What’s the strongest reason you might be wrong? (optional)'
+  const field=document.createElement('textarea')
+  field.id='reservation';field.rows=2;field.maxLength=500;field.value=reservation
+  field.oninput=()=>{reservation=field.value}
+  choices.before(label,field)
+};votes.forEach(v=>button(v,()=>{if(final)finish(v);else{currentVote=initial=v;history=jurors.map((j,i)=>({name:j.name,text:j.opening,mood:i===1?'angry':'talking'}));discuss()}},play.lastElementChild));if(final)button('Continue talking',discuss,play.lastElementChild,'talk').className='resume'}
+function makeJurorButtons() {
+  const group=$('#person')
+  group.dataset.selected=who
+  jurors.forEach((juror,index)=>{
+    const choice=button('',()=>{
+      who=index
+      group.dataset.selected=index
+      for(const item of group.querySelectorAll('button'))item.setAttribute('aria-pressed',String(item===choice))
+      log(true)
+    },group)
+    choice.innerHTML='<strong>'+esc(juror.name)+'</strong><span>'+esc(positions[index])+'</span>'
+    choice.dataset.vote=positions[index]
+    choice.setAttribute('aria-pressed',String(index===who))
+  })
+}
+function discuss(){stage=2;play.innerHTML=heading('03 / DELIBERATION','Around the table')+'<fieldset id="person"><legend>Jury positions</legend></fieldset><section class="exchange" aria-live="polite"></section><div id="citation" class="note"></div><div class="composer"><textarea id="msg" maxlength="900" rows="2" aria-label="Your argument" placeholder="What do you want to say?"></textarea><div class="row"><button id="send" title="Enter to speak · Shift+Enter for a new line">'+icon('talk')+'Speak ↵</button><button id="vote">'+icon('ballot')+'Call final vote</button></div></div><footer class="dialogue-footer"><p class="note" id="mode" role="status"></p><label>Your position <select id="player-position"></select></label><details class="transcript"><summary>'+icon('transcript')+'Read transcript</summary><div class="past"></div></details></footer>';const tools=document.createElement('div');tools.className='panel-tools';play.querySelector('.panel-heading').append(tools);button('Evidence',()=>{sound.paper();folder.showModal()},tools,'clip').className='evidence-quick';button('Notes',openNotes,tools,'transcript').className='tool-btn';makeJurorButtons();$('#send').onclick=turn;
+const selector=$('#player-position')
+votes.forEach(v=>selector.add(new Option(v,v)))
+selector.value=currentVote
+selector.onchange=()=>{currentVote=selector.value}
+$('#msg').onkeydown=event=>{
+  if(event.key!=='Enter'||event.shiftKey||event.altKey||event.metaKey||event.ctrlKey||event.isComposing||event.keyCode===229)return
+  event.preventDefault()
+  if(!event.repeat&&!busy)turn()
+};
+$('#vote').onclick=()=>ballot(true);$('#mode').textContent=model?'Live AI · '+modelName:'Authored practice mode';renderCitations();log()}
+function dialogueLine(line) {
+  const docIds=line.docs?.length?line.docs:(line.doc!=null?[line.doc]:[])
+  const exhibit = !docIds.length ? '' : '<small>'+docIds.map(d=>'EXHIBIT '+docs[d][0]).join(' + ')+'</small>'
+  const reasoning=line.progress
+    ? '<p class="jury-update"><b>Reasoning changed</b> · '+esc(line.name+' '+claimNotes[line.progress])+'.'+
+      (!line.voteChange && line.voteAtTurn?' <b>Vote stays '+esc(line.voteAtTurn.toLowerCase())+'.</b>':'')+'</p>'
+    : ''
+  const vote=line.voteChange?'<p class="jury-update vote-update"><b>Vote changed</b> · '+esc(line.voteChange)+'</p>':''
+  const cls='line'+(line.name==='You'?' player-line':'')
+  const moodAttr=line.mood?' data-mood="'+esc(line.mood)+'"':''
+  return '<div class="'+cls+'"'+moodAttr+'><strong>'+esc(line.name)+(line.invitedBy?' · replying to '+esc(line.invitedBy):line.interjection?' · interjecting':'')+'</strong><p>'+esc(line.text)+'</p>'+exhibit+reasoning+vote+'</div>'
+}
+function log(selectedOnly=false) {
+  const name=jurors[who].name
+  play.querySelector("h2").textContent="Talking to "+name
+  const lastQuestion = history.findLastIndex(line => line.name === 'You')
+  const replies = history.slice(lastQuestion + 1)
+  const current = selectedOnly ? [history.findLast(line=>line.name===name)] : lastQuestion < 0 ? [history[who]] : replies.length ? [history[lastQuestion],...replies] : [history[lastQuestion]]
+  $('.exchange').innerHTML = current.map(dialogueLine).join('')
+  const invitation=current.find(line=>Number.isInteger(line?.requestedDoc) && docs[line.requestedDoc])
+  if(invitation){
+    const i=invitation.requestedDoc
+    button('Open exhibit '+docs[i][0]+' · '+docs[i][1],()=>openExhibit(i),$('.exchange'),'clip')
+  }
+  $('.past').innerHTML = history.map(dialogueLine).join('')
+}
+async function turn(){let msg=$('#msg').value.trim();if(busy)return;if(!msg){$('#mode').textContent='Type your question in the message box first.';$('#msg').focus();return}busy=true;$('#player-position').disabled=true;$('#send').disabled=$('#vote').disabled=$('#person').disabled=true;const pair=invitedExchange(msg,jurors,who);if(pair)who=pair.speaker;const j=jurors[who],primaryDoc=cited[0]??null,pairedDocs=[...cited],claim={name:'You',text:msg,doc:primaryDoc,docs:pairedDocs,to:j.name};history.push(claim);log();$('#msg').readOnly=true;$('#mode').textContent='Waiting for '+j.name+' to reply…';const previousVote=positions[who];let reply, interjection, progress
+const bond=relationshipWith(history,j.name)
+const manners=model?null:practiceCivility(msg,bond)
+const standard=standards[who]
+const pledged=history.some(line=>line.name===j.name && line.influence==='commitment')
+let influence,signal,requestedDoc,mood,personal=false
+try{const context=turnContext(history,j.name)
+const recalled=model?null:practiceRecall(msg,history,j.name,await oldConversations(j.name))
+const inquiry=!model && !manners && practiceInquiry(msg,history,j.name,discussionQuestions[who],primaryDoc)
+const ally=jurors.find((other,i)=>i!==who && positions[i]==='Guilty')
+const asksAboutAgreement=/\b(?:who (?:else )?agrees with you|does (?:anyone|anybody)(?: else)? (?:agree|see it your way))\b/i.test(msg)
+if(pair){
+  let exchange
+  if(model){
+    const r=await fetch('turn',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({who,invited:pair.listener,history:context.recent,earlier:context.earlier,roomArguments:context.roomArguments,positions,stance:previousVote,bond,pledged,openingVote:initial,playerVote:currentVote,pairedDocs})})
+    if(!r.ok)throw Error((await r.text()).slice(0,350))
+    exchange=await r.json()
+    if(exchange.interjection?.invitedBy!==j.name)throw Error('The invited reply did not arrive')
+    positions[who]=exchange.stance
+    mood=exchange.mood
+    const next=exchange.interjection.voteAtTurn
+    const previous=positions[pair.listener]
+    if(next!==previous)exchange.interjection.voteChange=previous+' → '+next
+    positions[pair.listener]=next
+  }else exchange=practiceExchange(history,jurors,pair,discussionQuestions)
+  reply=exchange.reply
+  interjection=exchange.interjection
+}else if(!model && asksAboutAgreement && positions[who]==='Guilty' && ally && !history.some(line=>line.correction) && !history.slice(-3).some(line=>line.interjection)){
+  reply=ally.name+' sees the access gap the same way I do—that was my reading of the opening votes.'
+}else if(inquiry){reply=inquiry.reply;requestedDoc=inquiry.doc;influence='listening'}
+else if(recalled){reply=recalled;personal=true}else if(!model && !manners && asksForStandard(msg)){
+  influence='commitment';reply=pledged?'The test I gave you was this. '+standard.text:standard.text
+}else if(!model && !manners && appealsToRoom(msg) && primaryDoc===null && !/\b(?:watch|cabinet|lock|key|greenwich|mast|pawnbroker|clara|daniel|memo)\b/i.test(msg)){
+  influence='consensus';reply=roomReply(positions,currentVote,consensusQuestion)
+}else if(manners){reply=manners.reply;signal=manners.connection;personal=true}else if(model){const r=await fetch('turn',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({who,history:context.recent,earlier:context.earlier,roomArguments:context.roomArguments,stance:positions[who],positions,bond,pledged,openingVote:initial,playerVote:currentVote,pairedDocs})});if(!r.ok)throw Error((await r.text()).slice(0,350));let a=await r.json();reply=a.reply;requestedDoc=a.requestedDoc;influence=a.influence;signal=a.connection;mood=a.mood;personal=a.personal===true;positions[who]=a.stance;interjection=a.interjection;progress=a.progress}else{
+const empathy=detectsEmpathyLabel(msg)
+const mechanism=asksMechanism(msg)
+const faceSaving=faceSavingFrame(msg)
+const pairPrompt=(pairedDocs.includes(0)&&pairedDocs.includes(5)?' spare key missing key filings ':'')+(pairedDocs.includes(2)&&pairedDocs.includes(4)?' 08:40 08:55 greenwich mast coat ':'')
+const a=practiceTurn(msg+pairPrompt,who,history,positions[who],primaryDoc,initial,currentVote,bond.receptive||faceSaving||empathy,empathy?0:bond.strain)
+reply=a.reply
+positions[who]=a.stance
+personal=Boolean(a.personal)
+progress=a.progress
+if(!personal && !progress && empathy){influence='empathy';signal=bond.strain?'repair':'warmth';reply='Fair enough—you’re hearing what’s actually sticking with me. '+standard.text}
+else if(!personal && !progress && mechanism){influence='mechanism';reply='If I walk through it step by step, the gallery access is tight, yet the 08:40 pawnbroker and 08:55 Greenwich mast don’t easily line up. Which exhibit settles that?'}
+interjection=personal?practiceBanterAside(history,jurors,who):practiceInterjection(history,who,reply)
+}
+if(!model && !personal && previousVote!==positions[who] && !interjection){
+  const rx=coalitionReaction(who,positions[who],positions)
+  if(rx)interjection=rx
+}
+if(!model && !personal && bond.strain && bond.acknowledged && progress)signal='repair'
+if(!model && personal && !manners) signal=practiceConnection(msg,j.name,reply)
+if(!model && pledged && progress===standard.topic && !personal){
+  reply='That goes to the test I set earlier. '+reply
+  influence='commitment'
+}
+if(!pair && !model && !personal && !influence){
+  const move=persuasionMove(msg,persuasionCues,history,j.name)
+  if(move){
+    influence=move.kind
+    const addressedEvidence=progress || positions[who]!==previousVote
+    reply=addressedEvidence ? move.reply+' '+reply : move.reply
+    if(!addressedEvidence)interjection=null
+    if(move.kind==='reciprocity' && !signal && !bond.strain)signal='warmth'
+  }
+}
+if(!model && !personal && admitsRevision(msg) && (progress || primaryDoc!=null || influence==='reciprocity')){
+  influence='revision'
+  reply='I see why you read it differently now. '+reply
+}
+if(!pair && !personal){
+  const correction=roomCorrection(history,jurors,positions,who,reply)
+  if(correction)interjection=correction
+}
+const connection=connectionChange(history,j.name,signal)
+if(!mood)mood=signal==='friction'||(bond.strain&&signal!=='repair')?'angry':(signal==='warmth'||signal==='spark'||(personal&&!manners)?'happy':'talking')
+if(!Object.hasOwn(claimNotes,progress)||history.some(line=>line.name===j.name&&line.progress===progress))progress=null;const flipped=previousVote!==positions[who];if(flipped)sound.voteFlip();else sound.reply(mood);history.push({name:j.name,text:reply,handoff:Boolean(pair),requestedDoc,influence,connection,mood,personal,progress,voteAtTurn:positions[who],voteChange:flipped?previousVote+' → '+positions[who]:null});if(interjection)history.push(interjection);cited=[];discuss()}catch(error){history.pop();log();$('#mode').textContent=(error.message||'Connection failed')+'. Your draft is ready to retry.'}finally{busy=false;$('#player-position').disabled=false;$('#msg').readOnly=false;if(document.activeElement===document.body)$('#msg').focus({preventScroll:true});$('#send').disabled=$('#vote').disabled=$('#person').disabled=false}}
+function debriefExchange(lines) {
+  const exchanges=[]
+  for(let i=0;i<lines.length-1;i++){
+    const question=lines[i], answer=lines[i+1]
+    if(question.name!=='You'||answer.name!==question.to||answer.personal)continue
+    exchanges.push({question,answer,interjection:lines[i+2]?.interjection?lines[i+2]:null})
+  }
+  return exchanges.findLast(x=>x.answer.influence)||exchanges.find(x=>x.answer.progress)||exchanges.find(x=>x.question.doc!=null)||exchanges.at(-1)
+}
+function finish(v){
+  stage=4
+  const all=[v,...positions]
+  const unanimous=v!=='Undecided'&&all.every(x=>x===v)
+  sound.verdict(unanimous)
+  const exchange=debriefExchange(history)
+  const questions={
+    lock:'What did the locksmith’s brass filings and the six-month-old spare-key memo establish together?',
+    timeline:'How did you reconcile the 08:40 pawnbroker sighting with the 08:55 Greenwich phone mast?',
+    silence:'How much weight did you put on Daniel never mentioning the ajar cabinet at reception?'
+  }
+  let prompt='Which piece of evidence tipped the balance for you—and what could still have changed your vote?'
+  play.innerHTML=heading('05 / DEBRIEF',unanimous?'Verdict · '+v:'A hung jury')+
+    '<p>'+votes.map(x=>all.filter(a=>a===x).length+' '+x.toLowerCase()).join(' · ')+'</p>'+
+    '<p>Your vote '+(initial===v?'stayed '+v.toLowerCase():'changed from '+initial.toLowerCase()+' to '+v.toLowerCase())+'.</p>'
+  if(reservation.trim()){
+    play.insertAdjacentHTML('beforeend','<h3>The doubt you took into the vote</h3><blockquote>'+esc(reservation.trim())+'</blockquote>')
+  }
+  if(exchange){
+    const {question,answer,interjection}=exchange
+    const exhibit=docs[question.doc]
+    const topic=answer.progress||['lock','silence','timeline','silence','timeline','lock'][question.doc]
+    prompt=reflectionByInfluence[answer.influence]||questions[topic]||prompt
+    const record=exhibit?'<details><summary>Revisit exhibit '+esc(exhibit[0])+' · '+esc(exhibit[1])+'</summary><p>'+esc(exhibit[3])+'</p></details>':''
+    play.insertAdjacentHTML('beforeend','<h3>A moment from your deliberation</h3><section class="debrief-lines">'+
+      [question,answer,...(interjection?[interjection]:[])].map(dialogueLine).join('')+'</section>'+record)
+  }else{
+    const opening=jurors[who]
+    play.insertAdjacentHTML('beforeend','<h3>An opening view to revisit</h3>'+dialogueLine({name:opening.name,text:opening.opening}))
+    prompt='What would you ask '+opening.name+' to check before relying on that opening impression?'
+  }
+  if(reservation.trim())prompt='What in the record gave that concern weight, and how did you weigh it in your final vote?'
+  play.insertAdjacentHTML('beforeend','<h3>Your reflection</h3><label class="reflection-prompt" for="reflection">'+prompt+'</label>'+
+    '<textarea id="reflection" rows="2" maxlength="1200" placeholder="Optional · Write your thoughts here"></textarea>')
+  const actions=document.createElement('div');actions.className='row';play.append(actions)
+  button('Reopen the case',()=>location.reload(),actions,'replay')
+  button('Return to Case 001',()=>{location.href='/'},actions,'chair')
+}
+fetch('/status').then(r=>r.json()).then(s=>{model=s.model;modelName=s.modelName||"deliberation";if(stage===2)$("#mode").textContent=model?'Live AI · '+modelName:'Authored practice mode'}).catch(()=>{});briefing()

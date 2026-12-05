@@ -20,7 +20,9 @@ const lines = {
   Idris: ['That’s kind. Sal says the flour on my sleeves is part of the appeal.', 'Ha! I’ll tell Sal I’ve still got it.', 'Tea with the first loaf. The best bit of a four o’clock start is having the kitchen to myself.'],
   Priya: ['Well, that’s brightened my morning. Usually people only butter me up when their radio’s broken.', 'Now I’m wondering what you’ve done to your radio.', 'Coffee. My sister can tell how stubborn a repair is by how many mugs are on the bench.'],
   Kit: ['That line would get a laugh at my cinema. A good laugh, I mean.', 'Keep that up and I’ll start saving you the good seat.', 'Coffee at the cinema. If you hear the grinder during a quiet scene, that’s probably me.'],
-  Martin: ['Still got it, have I? Wait till you see me dressed for the allotment.', 'There’s a pair of very fetching wellies involved.', 'Tea from a flask. Something about drinking it outdoors makes it taste better.']
+  Martin: ['Still got it, have I? Wait till you see me dressed for the allotment.', 'There’s a pair of very fetching wellies involved.', 'Tea from a flask. Something about drinking it outdoors makes it taste better.'],
+  Arthur: ['Flattery won’t settle an insurance claim, though I’ll accept it in good spirit.', 'Careful—I haven’t blushed since the seventies.', 'Black tea, no sugar. Keeps the mind sharp on a late sitting.'],
+  Nadia: ['That’s kind of you—after three night shifts I’ll take any compliment going.', 'Now you’re trying to get me to smile.', 'Strong filter coffee before a shift, peppermint tea once I’m off the ward.']
 }
 
 // Short conversational threads for an open-ended invitation to keep talking.
@@ -31,7 +33,9 @@ const stories={
   Idris:['People say the best bit of baking is the smell. For me it’s the noise a loaf makes when it comes out.', 'A little crackle as the crust cools. You can hear it before anyone turns the radio on.'],
   Priya:['My sister and I have an old radio on the bench at the moment. She lets me find the fault and claims the first choice of station.', 'Last time we got it working halfway through a quiz. We sat there answering questions with the back still off.'],
   Kit:['I sketch cinemas on my days off. The most interesting bit is usually above the entrance, where nobody looks.', 'I once drew a whole row of plaster faces over a doorway. Walked under them every shift for a year before I noticed them.'],
-  Martin:['I grow beans. Told myself one row this year, then found a little more room by the fence.', 'Had so many last summer I started leaving bags on doorsteps. Hard habit to break, finding customers.']
+  Martin:['I grow beans. Told myself one row this year, then found a little more room by the fence.', 'Had so many last summer I started leaving bags on doorsteps. Hard habit to break, finding customers.'],
+  Arthur:['I restore mechanical pocket watches in my spare room. A tiny hairspring out of true throws the whole day off.', 'Took me three evenings to coax a 1920s Waltham back to life last month—worth every minute.'],
+  Nadia:['I play cello in a small quartet on Sundays. Nothing grand, just four of us in a draughty church hall.', 'Half our rehearsals turn into arguing over tempo—not altogether different from a jury room.']
 }
 export function practiceSmallTalk(message, name, history, personalReply, bridge) {
   const replies = history.filter(line => line.name === name && !line.interjection)
@@ -67,7 +71,9 @@ const asides = {
   Idris: 'I think somebody at this table was waiting for a turn.',
   Priya: 'Hang on. I’ve had my finger on this page for five minutes.',
   Kit: 'I save the good seats for people and somehow you get all the compliments.',
-  Martin: 'I wore my best shirt for this. Seems I picked the wrong end of the table.'
+  Martin: 'I wore my best shirt for this. Seems I picked the wrong end of the table.',
+  Arthur: 'If the two of you have quite finished, there’s a £4,500 watch still unaccounted for.',
+  Nadia: 'Nice to hear someone smiling at this table for a change.'
 }
 
 // Give a pair room for two full exchanges and leave space after anyone cuts in.

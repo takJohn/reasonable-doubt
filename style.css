@@ -54,6 +54,10 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px so
 #mode{margin:8px 0 0}
 @media(max-width:470px){header{gap:8px}header small{max-width:86px;text-align:right}#desk aside{margin-bottom:8px}}
 header .justice-mark{display:block;flex:0 0 36px;width:36px;height:36px;color:#e5c598}
+#sound-toggle{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;background:transparent;color:#d6d0bd;border:1px solid #5a6c61;border-radius:4px}
+#sound-toggle:hover{background:#233b32;color:#fff6e3;filter:none}
+body.stage2 #sound-toggle{border-color:#4e6d77;color:#c2d4da}
+body.stage2 #sound-toggle:hover{background:#1f3842;color:#eef6f7}
 
 
 .portrait-target{position:absolute;width:23%;transform:translateX(-50%);display:flex;align-items:flex-end;justify-content:center;background:transparent;padding:0;color:#fff7e7}
@@ -200,3 +204,28 @@ body.stage2 #play .panel-heading .evidence-quick:hover,body.stage2 #play .panel-
 body.stage2 .cite-chip{background:#d3e2e4;color:#1c2d33;border-color:#7a98a1}
 body.stage2 #folder,body.stage2 dialog{background:#eef1ec;border-color:#7a969e}
 body.stage2 #play textarea{background:#fbfcf9;border-color:#8ca4ab}
+
+/* Stage 3 — warm charcoal-stone & muted oak palette */
+body.stage3{background:#171716}
+body.stage3 header{background:#22211e;border-bottom-color:#9e8e72}
+body.stage3 header small{color:#cec4b2}
+body.stage3 #sound-toggle{border-color:#686256;color:#d6cec0}
+body.stage3 #sound-toggle:hover{background:#312f2a;color:#fff6e8}
+body.stage3 main,body.stage3 main:has(.exchange){background:linear-gradient(#312e29,#1c1b18 80%)}
+body.stage3 main .hero,body.stage3 main:has(.exchange) .hero{background:#2c2a25;border-bottom-color:#a28f70}
+body.stage3 main .shade{background:linear-gradient(0deg,#1f1d1975,transparent 22%)}
+body.stage3 main:has(.exchange) .seat-prompt{background:#2a2823f5;border-left-color:#cbb48a}
+body.stage3 .portrait-target span{background:#2c2924;border-color:#9c8b6e}
+body.stage3 .portrait-target.chosen span,body.stage3 .portrait-target:hover:enabled span{background:#eee1c6;color:#26231d;outline-color:#b89e72;box-shadow:0 3px 12px #151411}
+body.stage3 #desk #play,body.stage3 #desk #play:has(.exchange){background:#eee7d9;color:#2b2823;border-color:#9b8d74}
+body.stage3 #desk #play .panel-heading label,body.stage3 #play:has(.exchange) label,body.stage3 #play:has(.exchange) .note,body.stage3 #play:has(.exchange) small{color:#665c4b}
+body.stage3 #play .exchange{background:#faf6ed;border-left-color:#8c7758}
+body.stage3 .exchange .line strong,body.stage3 .past .line strong{color:#5a4632}
+body.stage3 #play #send,body.stage3 #play .row button:not(#vote),body.stage3 #play>button,body.stage3 #play .final-ballot button:not(.resume),body.stage3 .notes-list li button{background:#3a352c;color:#fdf6e7;border-color:#696050;box-shadow:0 2px 0 #1f1c17}
+body.stage3 #play #vote,body.stage3 #play .final-ballot .resume{color:#473f33;border-color:#968974}
+body.stage3 #play .panel-heading .evidence-quick,body.stage3 #folder-open{background:#ded0b4;color:#2e281f;border-color:#9e8d6f;box-shadow:0 2px 0 #827359}
+body.stage3 #play .panel-heading .tool-btn{background:#f1e8d6;color:#2e281f;border-color:#a8987d;box-shadow:0 2px 0 #8b7d65}
+body.stage3 #play .panel-heading .evidence-quick:hover,body.stage3 #play .panel-heading .tool-btn:hover,body.stage3 #folder-open:hover{background:#ebe0c8}
+body.stage3 .cite-chip{background:#e4d8c0;color:#2e281f;border-color:#9e8d6f}
+body.stage3 #folder,body.stage3 dialog{background:#f4eee1;border-color:#9a8b70}
+body.stage3 #play textarea{background:#fffdf8;border-color:#a89b84}

@@ -3,9 +3,11 @@ import {recall} from './conversation-memory.mjs'
 import {canInterruptBanter,socialTurn} from './small-talk.mjs'
 import http from 'node:http'
 import {readFile} from 'node:fs/promises'
-const defaultStage2=process.env.RD_CASE==='2'
+const defaultStage=process.env.RD_CASE==='3'?3:process.env.RD_CASE==='2'?2:1
 const case1=await import('./case.mjs')
 const case2=await import('./stage2/case.mjs')
+const case3=await import('./stage3/case.mjs')
+const cases={1:case1,2:case2,3:case3}
 const model=process.env.LLM_MODEL, base=process.env.LLM_BASE_URL||'http://127.0.0.1:11434/v1'
 const stage1Reasoning={
  Ruth:'Give familiar-person recognition its due, then ask what Leah could actually see. If identification weakens, consider what seeing Sam leave would establish about the cash.',
@@ -13,18 +15,19 @@ const stage1Reasoning={
  Mae:'Test whether an observation singles Sam out. Take the strongest combination of prosecution evidence seriously and say which alternative still fits the record.',
  Idris:'Apply your timing test to the whole room’s reasoning, including points made to other jurors. The two counts bracket the loss from 20:30 to 21:00. The badge times an entry and Leah estimates a departure. Neither times the removal. When weighing whether the record narrows the loss to Sam’s visit, answer that question yourself: it does not. If that is your remaining reservation, explain the gap and return stance “Not guilty” in this turn, even if the player simply asks where you now stand. A majority alone carries no evidential weight.'
 }
-const files=new Set(['floorplan.mjs','conversation-memory.mjs','persuasion.mjs','small-talk.mjs','ballot.mjs','index.html','style.css','game.js','room.js','case.mjs','vendor/three.module.js','vendor/three.core.js'])
+const files=new Set(['sound.mjs','floorplan.mjs','conversation-memory.mjs','persuasion.mjs','small-talk.mjs','ballot.mjs','index.html','style.css','game.js','room.js','case.mjs','vendor/three.module.js','vendor/three.core.js'])
 const server=http.createServer(async(req,res)=>{
  try{
  const rawPath=new URL(req.url,'http://localhost').pathname.slice(1)
  if(rawPath==='stage2'){res.writeHead(302,{Location:'/stage2/'}).end();return}
- const secondCase=defaultStage2 || rawPath.startsWith('stage2/')
- const caseFolder='stage2/'
- const path=(rawPath.startsWith('stage2/')?rawPath.slice(7):rawPath)||'index.html'
- const caseData=secondCase?case2:case1
+ if(rawPath==='stage3'){res.writeHead(302,{Location:'/stage3/'}).end();return}
+ const stageNum=rawPath.startsWith('stage3/')?3:rawPath.startsWith('stage2/')?2:defaultStage
+ const caseFolder=stageNum===3?'stage3/':stageNum===2?'stage2/':''
+ const path=(rawPath.startsWith('stage3/')||rawPath.startsWith('stage2/')?rawPath.slice(7):rawPath)||'index.html'
+ const caseData=cases[stageNum]
  const {docs,jurors,backgrounds,canInterject,practiceInterjection,claimNotes}=caseData
  const reasoning=caseData.reasoning??stage1Reasoning
- if(path==='stage-memory' && req.method==='POST' && !secondCase){
+ if(path==='stage-memory' && req.method==='POST' && stageNum<=2){
    if(req.headers.origin && req.headers.origin!=='http://'+req.headers.host){res.writeHead(403).end();return}
    if(!req.headers['content-type']?.startsWith('application/json')){res.writeHead(415).end();return}
    req.setEncoding('utf8')
@@ -32,7 +35,7 @@ const server=http.createServer(async(req,res)=>{
    for await(const chunk of req){raw+=chunk;if(raw.length>8000000){res.writeHead(413).end();return}}
    await saveMercer(req,res,JSON.parse(raw),jurors.map(j=>j.name));return
  }
- if(path==='stage-memory' && req.method==='GET' && secondCase){
+ if(path==='stage-memory' && req.method==='GET' && stageNum>=2){
    const name=new URL(req.url,'http://localhost').searchParams.get('juror')
    if(!jurors.some(j=>j.name===name)){res.writeHead(400).end();return}
    res.setHeader('Cache-Control','no-store')
@@ -44,8 +47,8 @@ const server=http.createServer(async(req,res)=>{
  req.setEncoding('utf8')
  let raw='';for await(const part of req){raw+=part;if(raw.length>250000)throw Error()}
  const {who,invited,history,stance,positions,playerVote,openingVote,bond,pledged,earlier=[],roomArguments=[],pairedDocs=[]}=JSON.parse(raw);const j=jurors[who];if(!j)throw Error()
- const past=secondCase?recall(await pastExchanges(req,j.name),history.at(-1).text):[]
- const memoryNote='Earlier exchanges are verbatim memories belonging to the addressed juror. Distinguish Mercer Hall from the current sitting. Use a relevant callback naturally when it answers the player; do not invent shared history. Memories of the previous case are never evidence for this verdict. Previous-case memories belong only to the returning juror. In this sitting everyone heard the public deliberation. Use relevant arguments made to anyone at the table when evaluating your own sticking point. Attribute them to whoever said them and do not ask the player to repeat a point already established. If you cannot recall a detail, say so.'
+ const past=stageNum>=2?recall(await pastExchanges(req,j.name),history.at(-1).text):[]
+ const memoryNote='Earlier exchanges are verbatim memories belonging to the addressed juror. Distinguish earlier sittings (Mercer Hall or The Last Cue) from the current sitting. Use a relevant callback naturally when it answers the player; do not invent shared history. Memories of a previous case are never evidence for this verdict. Previous-case memories belong only to returning jurors. In this sitting everyone heard the public deliberation. Use relevant arguments made to anyone at the table when evaluating your own sticking point. Attribute them to whoever said them and do not ask the player to repeat a point already established. If you cannot recall a detail, say so.'
  const allowInterjection=canInterject(history)
  const allowBanter=canInterruptBanter(history,j.name)
  const cast=jurors.map((juror,i)=>({name:juror.name,opening:juror.opening,reasoning:reasoning[juror.name],currentVote:positions?.[i]||juror.stance}))
@@ -129,10 +132,10 @@ const server=http.createServer(async(req,res)=>{
  }
  res.end(JSON.stringify(result));return
  }
- if(secondCase && path==='room.jpg'){res.setHeader('Cache-Control','no-cache');res.setHeader('Content-Type','image/jpeg');res.end(await readFile(new URL(caseFolder+'room.jpg',import.meta.url)));return}
- if(path==='room-bg.jpg'||path==='room-fg.png'||path==='room-talk.jpg'||path==='room-happy.jpg'||path==='room-angry.jpg'){res.setHeader('Cache-Control','no-cache');res.setHeader('Content-Type',path.endsWith('.png')?'image/png':'image/jpeg');res.end(await readFile(new URL((secondCase?'stage2/':'')+path,import.meta.url)));return}
+ if(stageNum>=2 && path==='room.jpg'){res.setHeader('Cache-Control','no-cache');res.setHeader('Content-Type','image/jpeg');res.end(await readFile(new URL(caseFolder+'room.jpg',import.meta.url)));return}
+ if(path==='room-bg.jpg'||path==='room-fg.png'||path==='room-talk.jpg'||path==='room-happy.jpg'||path==='room-angry.jpg'){res.setHeader('Cache-Control','no-cache');res.setHeader('Content-Type',path.endsWith('.png')?'image/png':'image/jpeg');res.end(await readFile(new URL(caseFolder+path,import.meta.url)));return}
  if(!files.has(path)){res.writeHead(404).end();return}
- res.setHeader('Cache-Control','no-cache');res.setHeader('Content-Type',path.endsWith('.html')?'text/html':path.endsWith('.css')?'text/css':'text/javascript');res.end(await readFile(new URL(secondCase && path==='room.js'?'stage2/room.js':secondCase && ['index.html','case.mjs','game.js'].includes(path)?caseFolder+path:path,import.meta.url)))
+ res.setHeader('Cache-Control','no-cache');res.setHeader('Content-Type',path.endsWith('.html')?'text/html':path.endsWith('.css')?'text/css':'text/javascript');res.end(await readFile(new URL(stageNum>=2 && ['index.html','case.mjs','game.js','room.js'].includes(path)?caseFolder+path:path,import.meta.url)))
  }catch(error){res.writeHead(503).end(error.name==='TimeoutError'?'The model took longer than three minutes':error.cause?.code==='ECONNREFUSED'?'Cannot reach the model server at '+base:error instanceof SyntaxError?'The model returned an unreadable response':'Unable to complete the request. Check the game and model servers')}
 })
 server.listen(Number(process.env.PORT||4173),'127.0.0.1',()=>console.log('Open http://127.0.0.1:'+server.address().port+' · '+(model||'Practice mode')))
