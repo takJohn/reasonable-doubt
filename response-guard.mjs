@@ -5,6 +5,26 @@ export const VALID_INFLUENCE = [
 
 const INVENTED_RECORD_REJECTION = /\bno\s+(?:video|cctv|footage|camera|picture|film|clip|visual\s+recording)\b|\b(?:not\s+in\s+the\s+record|never\s+existed|there\s+is\s+no\s+picture|audio\s+only|only\s+audio)\b/i
 const CONCESSION_LANGUAGE = /\b(fair|grant|concede|pause|reconsider|weakens?|limit(?:ed|ation)?|gap|narrow|doesn[’']t\s+(?:prove|establish|show|tell|put|place|cover|mean|narrow|settle|rule)|can[’']t\s+(?:prove|establish|show|tell|say|rule)|couldn[’']t\s+(?:see|tell|know|give|confirm)|only\s+(?:saw|shows?|records?|puts?|tells?|heard|covered|meant)|reasonable\s+doubt|not\s+enough|alternative|changes?\s+(?:my|how|the\s+weight)|revis|shift|soften|accept|admit|you[’']re\s+right|that[’']s\s+true|good\s+point|take\s+your\s+point)\b/i
+const BOUNDARY_OR_REFUSAL = /\b(not\s+an\s+exhibit|stays?\s+out\s+of\s+it|leave\s+(?:that|it|him|her|them)\s+out|keep\s+(?:that|it)\s+private|keep\s+(?:his|her|their)\s+own\s+story|between\s+(?:us|me\s+and)|not\s+(?:shop\s+talk|for\s+this\s+table|the\s+place|here\s+to\s+flirt)|flatter(?:y|ing)\s+won[’']t|save\s+the\s+charm|stick\s+to\s+the\s+(?:case|evidence|record)|out\s+of\s+line|don[’']t\s+(?:press|push|go\s+there)|rather\s+not\s+(?:say|discuss|go\s+into)|that[’']s\s+(?:personal|private|ours|theirs\s+to\s+tell))\b/i
+
+export function normalizeStance(rawStance, fallbackStance) {
+  if (typeof rawStance === 'string') {
+    const s = rawStance.trim().toLowerCase()
+    if (s === 'guilty') return 'Guilty'
+    if (s === 'not guilty') return 'Not guilty'
+    if (s === 'undecided') return 'Undecided'
+  }
+  return fallbackStance
+}
+
+export function validateConnection(connection, reply, { mood } = {}) {
+  if (!['warmth', 'spark', 'friction', 'repair'].includes(connection)) return undefined
+  if ((connection === 'warmth' || connection === 'spark')) {
+    if (mood === 'angry') return undefined
+    if (typeof reply === 'string' && BOUNDARY_OR_REFUSAL.test(reply)) return undefined
+  }
+  return connection
+}
 
 function parseLeakedInterjection(rawBlock) {
   // Handle both strict JSON ({"name":"Martin","text":"..."}) and JS-like ({name: "Martin", text: "..."})

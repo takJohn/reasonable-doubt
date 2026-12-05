@@ -1,5 +1,5 @@
 import {roomCorrection,practiceInquiry,admitsRevision,persuasionMove,asksForStandard,appealsToRoom,roomReply,reflectionByInfluence,detectsEmpathyLabel,asksMechanism,faceSavingFrame} from './persuasion.mjs'
-import {practiceCivility,practiceBanterAside,practiceConnection,relationshipWith,connectionChange} from './small-talk.mjs'
+import {practiceCivility,practiceBanterAside,practiceConnection,relationshipWith,connectionChange,rapportNote,rapportState} from './small-talk.mjs'
 import {discussionQuestions,persuasionCues,standards,consensusQuestion,docs,jurors,practicePersonal,practiceInterjection,answersLeon,practiceDoubt,claimNotes,coalitionReaction,progressMatchers} from './case.mjs'
 import {ballotReply} from './ballot.mjs'
 import {invitedExchange,practiceExchange,turnContext,practiceRecall,pickDebriefExchange,inferDebriefTopic} from './conversation-memory.mjs'
@@ -73,9 +73,13 @@ function openNotes(){
   sound.paper()
   const wrap=notesDialog.querySelector('#concessions-wrap')
   const items=history.filter(l=>l.progress||l.voteChange)
-  wrap.innerHTML=items.length
+  const standings=jurors.map(j=>({name:j.name,state:rapportState(relationshipWith(history,j.name))})).filter(x=>x.state)
+  const rapportHtml=standings.length
+    ? '<p class="rapport-summary"><b>Room tone:</b> '+standings.map(x=>'<span class="rapport-pill rapport-'+x.state.tone+'">'+esc(x.name)+' · '+esc(x.state.label)+'</span>').join(' ')+'</p>'
+    : ''
+  wrap.innerHTML=rapportHtml+(items.length
     ? '<ul class="notes-list">'+items.map((l,i)=>'<li><span><b>'+esc(l.name)+'</b>: '+esc(l.progress?claimNotes[l.progress]:l.voteChange)+'</span><button type="button" data-use="'+i+'">Cite in reply</button></li>').join('')+'</ul>'
-    : '<p class="note">No concessions won yet. Challenge specific assumptions to record them here.</p>'
+    : '<p class="note">No concessions won yet. Challenge specific assumptions to record them here.</p>')
   for(const btn of wrap.querySelectorAll('button[data-use]'))btn.onclick=()=>{
     const l=items[Number(btn.dataset.use)]
     const snippet=l.progress?'Earlier '+l.name+' '+claimNotes[l.progress]+'. ':'Earlier '+l.name+' changed their vote ('+l.voteChange+'). '
@@ -130,13 +134,16 @@ function dialogueLine(line) {
       (!line.voteChange && line.voteAtTurn?' <b>Vote stays '+esc(line.voteAtTurn.toLowerCase())+'.</b>':'')+'</p>'
     : ''
   const vote=line.voteChange?'<p class="jury-update vote-update"><b>Vote changed</b> · '+esc(line.voteChange)+'</p>':''
+  const cueText=line.connection?rapportNote(line.name,line.connection):''
+  const cue=cueText?'<p class="rapport-cue rapport-'+esc(line.connection)+'">'+esc(cueText)+'</p>':''
   const cls='line'+(line.name==='You'?' player-line':'')
   const moodAttr=line.mood?' data-mood="'+esc(line.mood)+'"':''
-  return '<div class="'+cls+'"'+moodAttr+'><strong>'+esc(line.name)+(line.invitedBy?' · replying to '+esc(line.invitedBy):line.interjection?' · interjecting':'')+'</strong><p>'+esc(line.text)+'</p>'+exhibit+reasoning+vote+'</div>'
+  return '<div class="'+cls+'"'+moodAttr+'><strong>'+esc(line.name)+(line.invitedBy?' · replying to '+esc(line.invitedBy):line.interjection?' · interjecting':'')+'</strong><p>'+esc(line.text)+'</p>'+exhibit+cue+reasoning+vote+'</div>'
 }
 function log(selectedOnly=false) {
   const name=jurors[who].name
-  play.querySelector("h2").textContent="Talking to "+name
+  const state=rapportState(relationshipWith(history,name))
+  play.querySelector("h2").innerHTML="Talking to "+esc(name)+(state?' <span class="rapport-pill rapport-'+state.tone+'">'+esc(state.label)+'</span>':'')
   const lastQuestion = history.findLastIndex(line => line.name === 'You')
   const replies = history.slice(lastQuestion + 1)
   const current = selectedOnly ? [history.findLast(line=>line.name===name)] : lastQuestion < 0 ? [history[who]] : replies.length ? [history[lastQuestion],...replies] : [history[lastQuestion]]

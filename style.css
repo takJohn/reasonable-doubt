@@ -168,6 +168,29 @@ main #desk,main:has(.exchange) #desk{display:block;padding:0 clamp(12px,4vw,60px
   border-color: #94671f;
 }
 .jury-update b { font-weight: 700; }
+#play .line .rapport-cue {
+  margin: 5px 0 2px;
+  font: italic 13.5px/1.35 Georgia, serif;
+  color: #5b5245;
+}
+#play .line .rapport-cue.rapport-friction { color: #8c3426; }
+#play .line .rapport-cue.rapport-warmth,
+#play .line .rapport-cue.rapport-spark,
+#play .line .rapport-cue.rapport-repair { color: #2f5e52; }
+.rapport-pill {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font: 600 11px/1.4 ui-monospace, monospace;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.rapport-pill.rapport-warm { background: #e3eee8; color: #224c40; border: 1px solid #9ab9ac; }
+.rapport-pill.rapport-strain { background: #f6e3de; color: #7a2a1e; border: 1px solid #c99286; }
+.rapport-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; font-size: 13px; color: #52483b; }
+.rapport-summary .rapport-pill { margin-left: 0; }
 .panel-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 #play .panel-heading .evidence-quick,#play .panel-heading .tool-btn{display:inline-flex;align-items:center;padding:6px 12px;background:#dfc694;color:#392f20;border:1px solid #a88c5c;box-shadow:0 2px 0 #9f8356;font:600 13px Georgia,serif}
 #play .panel-heading .tool-btn{background:#f4ead4}

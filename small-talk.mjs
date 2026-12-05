@@ -2,16 +2,16 @@
 const flirtyLine = /\b(?:flirt(?:ing)?|fancy you|buy you a drink|take you (?:out|on a date)|(?:you(?:’re|'re| are| look)|you look really) (?:very |really |so )?(?:cute|lovely|beautiful|handsome|charming)|(?:love|like) your (?:smile|eyes))\b/i
 const youthfulAppearance=/\b(?:young(?:er|ful)?\s+you\s+(?:look|seem)|you\s+(?:look|seem)\s+(?:(?:so|very|really|much|far|years|quite|pretty)\s+)*young(?:er|ful)?|you\s+(?:don.t|do not)\s+look\s+(?:a day over|your age)|(?:never|wouldn.t)\s+have\s+guessed\s+(?:you were|your age))\b/i
 const resemblance=/\byou (?:look|sound) (?:just |a (?:bit|lot) )?like\b|\byou remind me of\b/i
+const caseEvidenceTerms = /\b(?:evidence|verdict|guilty|exhibit|witness|drawer|cash|timing|identification|alarm|badge|sam|leah|robin|vote|voted|testimony|case|haze|birds?|paper\s+birds?|curtain|passage|wisp|smoke|fire|evacuat\w*|protest|envelope|headset|recording|rehearsal|inspection|prompt\s+corner|warning|alf|jo|sal|sight.?line|costume|rail|draught|bell|theatre|cue|phone|shelf|count|counts|reconciliation|timeline|chronology|20:30|20:46|20:50|21:00|600|manager|mercer|proof|prove|convict|acquit|reasonable\s+doubt|theft|stole|culprit|suspect|corridor|jacket|jackets|doorway|register|reader|sighting|prosecution|defen[cs]e|what\s+happened\s+that\s+night|change\s+your\s+mind|what\s+would\s+convince\s+you)\b/i
 export function socialTurn(message, history, name) {
-  if (/\b(?:evidence|verdict|guilty|exhibit|witness|drawer|cash|timing|identification|alarm|badge|sam|leah|robin|vote|voted|testimony|case|haze)\b/i.test(message)) return false
+  if (caseEvidenceTerms.test(message)) return false
   if (youthfulAppearance.test(message) || flirtyLine.test(message) || resemblance.test(message) || /\b(?:handsome|good.looking|beautiful|gorgeous|flattering|flirting|hobbies|weekends?|married|your family|your partner|your favourite|your favorite|your hobbies)\b/i.test(message)) return true
   if (/\b(?:what do you do for (?:work|fun|a living)|in your (?:spare|free) time|where (?:did you grow up|are you from)|tell me about yourself|what music|your job|your earrings|your hometown|your childhood|what do you enjoy|how are you|how was your day|what do you like doing|your interests)\b/i.test(message)) return true
   if (/\b(?:cardigan|sweater|jumper|glasses|blouse|overshirt|pancakes|bakery|sourdough|allotment|runner beans|tomatoes|valve radios?|cinema|projectionist|crossword|grandson)\b/i.test(message)) return true
   if (name==='Mae' && /\b(?:your theatre|your recordings|field recording|drain cover|your cousin|your tape recorder)\b/i.test(message)) return true
   const last=history.slice(0,-1).findLast(line=>line.name!=='You' && !line.interjection)
   // Let an ongoing personal exchange continue unless the player takes up deliberation.
-  return Boolean(last?.name===name && last.personal &&
-    !/\b(?:proof|prove|convict|acquit|reasonable doubt|theft|stole|culprit|suspect|corridor|jacket|doorway|register|reader|sighting|prosecution|defen[cs]e|what happened that night|change your mind|what would convince you)\b/i.test(message))
+  return Boolean(last?.name===name && last.personal)
 }
 
 const lines = {
@@ -119,6 +119,23 @@ export function relationshipWith(history, name) {
     }
   }
   return {trust,attraction,strain,acknowledged,receptive:!strain && trust+attraction>=2}
+}
+
+export function rapportNote(name, connection) {
+  if (connection === 'warmth') return name + ' warms to you a little.'
+  if (connection === 'spark') return name + ' catches your eye with an easy smile.'
+  if (connection === 'friction') return name + ' stiffens — that crossed a line.'
+  if (connection === 'repair') return name + ' eases back; the tension softens.'
+  return ''
+}
+
+export function rapportState(bond) {
+  if (!bond) return null
+  if (bond.strain >= 2) return { label: 'Guarded · tense', tone: 'strain' }
+  if (bond.strain === 1) return { label: 'Guarded', tone: 'strain' }
+  if (bond.receptive && (bond.trust >= 2 || bond.trust + bond.attraction >= 3)) return { label: 'Receptive', tone: 'warm' }
+  if (bond.trust >= 1 || bond.attraction >= 1) return { label: 'At ease', tone: 'warm' }
+  return null
 }
 
 export function connectionChange(history, name, signal) {
