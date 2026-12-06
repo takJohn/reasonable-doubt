@@ -6,6 +6,10 @@ Reasonable Doubt is a short, text-driven jury game built with Three.js. Across t
 
 ![The four Mercer Hall jurors with their current votes above the conversation with Ruth](deliberation.jpg)
 
+### Stage 2 · The Last Cue
+
+On a theatre’s closing night, a fire alarm empties the house four seconds after the stage manager tells Robin Shaw, “Only haze.” Earlier that evening, Robin promised an ending the audience would remember—yet a dresser behind the curtain saw a grey wisp in the passage, and an envelope of folded paper birds turned up in Robin’s bag. Across the rainy jury room sit Ruth (returning from Mercer Hall with memories of your earlier sitting), Priya, Kit and Martin, weighing whether Robin knew the alarm was false or made an honest mistake.
+
 ![Stage 2 · The Last Cue — Ruth, Priya, Kit and Martin above the conversation with Priya](deliberation-stage2.jpg)
 
 The jury room’s illustrated art style was inspired by Kevin Ngo’s [Last Lantern](https://github.com/kevintngo/last-lantern).
