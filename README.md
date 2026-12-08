@@ -37,7 +37,15 @@ For live jury conversations, choose either launch command and run it from the pr
 
 **Returning jurors & private local memory (Stage 2).** Finish the Mercer Hall case on the Node server and choose **Move on to Stage 2 · The Last Cue** from the debrief (or open `/stage2/` on the same server). Ruth returns for the second case and remembers earlier exchanges from your latest Stage 1 sitting, including personal conversations and small talk, and live AI receives selected excerpts when you speak to her. All memories stay strictly private and local on your machine under `~/.reasonable-doubt/memories` (outside the repository, never uploaded to GitHub, and completely offline when running with Qwen4), linked across sittings via a local browser cookie. To start with a clean slate, delete `~/.reasonable-doubt/memories`.
 
-**Local AI with Qwen4 (LM Studio).** To run live AI fully offline with no API key, install [LM Studio](https://lmstudio.ai/) with the `qwen4-35b-a3b` model, run `npm run qwen` from the project directory, and open <http://127.0.0.1:4175/> (use `/stage2/` or `npm run stage2:qwen` for Stage 2). The launcher ([start-qwen.zsh](start-qwen.zsh)) automatically starts LM Studio’s local server on port `1234` and loads `qwen4-35b-a3b` at a `16384` context length if it is not already loaded. You can override defaults with `LLM_MODEL`, `LLM_BASE_URL`, or `LLM_CONTEXT_LENGTH`.
+### Run with Qwen4 in LM Studio
+
+Install [LM Studio](https://lmstudio.ai/) and download the `qwen4-35b-a3b` model for offline play. From the project folder on macOS or another system with zsh, run
+
+```sh
+npm run qwen
+```
+
+Once the server starts, open <http://127.0.0.1:4175/> (use `/stage2/` or `npm run stage2:qwen` for Stage 2). The launcher ([start-qwen.zsh](start-qwen.zsh)) automatically starts LM Studio’s local server on port `1234` and loads `qwen4-35b-a3b` at a `16384` context length if it is not already loaded. You can override defaults with `LLM_MODEL`, `LLM_BASE_URL`, or `LLM_CONTEXT_LENGTH`.
 
 ### Run with an OpenAI API key
 
