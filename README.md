@@ -26,12 +26,27 @@ The jury room’s illustrated art style was inspired by Kevin Ngo’s [Last Lant
 
 ## Run locally
 
+For live jury conversations, choose either launch command and run it from the project folder.
+
+| AI model | Command | What you need | Open the game |
+| --- | --- | --- | --- |
+| Qwen4 on your computer | `npm run qwen` | LM Studio with `qwen4-35b-a3b` downloaded. No API key required. | <http://127.0.0.1:4175/> |
+| GPT-5.4 via OpenAI | `npm run gpt54` | An OpenAI API key. Set `OPENAI_API_KEY` or paste the key at the hidden Terminal prompt. | <http://127.0.0.1:4174/> |
+
 **Practice mode.** Download the repository and open `Reasonable-Doubt.html` in a modern browser. This self-contained Stage 1 edition uses authored replies and needs no server or API key (rebuild it anytime with `npm run build:standalone`). To play both Stage 1 and Stage 2 from source, use Node.js 22 or newer with npm, run `npm start` from the project directory and open <http://127.0.0.1:4173/>.
 
 **Returning jurors & private local memory (Stage 2).** Finish the Mercer Hall case on the Node server and choose **Move on to Stage 2 · The Last Cue** from the debrief (or open `/stage2/` on the same server). Ruth returns for the second case and remembers earlier exchanges from your latest Stage 1 sitting, including personal conversations and small talk, and live AI receives selected excerpts when you speak to her. All memories stay strictly private and local on your machine under `~/.reasonable-doubt/memories` (outside the repository, never uploaded to GitHub, and completely offline when running with Qwen4), linked across sittings via a local browser cookie. To start with a clean slate, delete `~/.reasonable-doubt/memories`.
 
 **Local AI with Qwen4 (LM Studio).** To run live AI fully offline with no API key, install [LM Studio](https://lmstudio.ai/) with the `qwen4-35b-a3b` model, run `npm run qwen` from the project directory, and open <http://127.0.0.1:4175/> (use `/stage2/` or `npm run stage2:qwen` for Stage 2). The launcher ([start-qwen.zsh](start-qwen.zsh)) automatically starts LM Studio’s local server on port `1234` and loads `qwen4-35b-a3b` at a `16384` context length if it is not already loaded. You can override defaults with `LLM_MODEL`, `LLM_BASE_URL`, or `LLM_CONTEXT_LENGTH`.
 
-**Live AI conversations (OpenAI).** On macOS or another system with zsh, run `npm run gpt54` and open <http://127.0.0.1:4174/>. The launcher uses your `OPENAI_API_KEY` environment variable or prompts privately for the key. Live mode sends the case and recent dialogue to GPT-5.4 through the local Node server and uses your OpenAI API credits. Keep your key out of the repository.
+### Run with an OpenAI API key
+
+From the project folder on macOS or another system with zsh, run
+
+```sh
+npm run gpt54
+```
+
+The launcher uses `OPENAI_API_KEY` if it is set. Otherwise, paste your API key at the hidden Terminal prompt and press Enter. Once the server starts, open <http://127.0.0.1:4174/>. Live mode sends the case and recent dialogue to GPT-5.4 through the local Node server and uses your OpenAI API credits. Keep your key out of the repository.
 
 Press **Ctrl+C** in the terminal to stop the server.
